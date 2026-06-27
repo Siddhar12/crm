@@ -1,0 +1,4059 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrackMyDea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --border: #111111;
+      --text: #111111;
+      --text-muted: #777777;
+      --accent: #ff90e8;
+      --shadow: 3px 3px 0 #111;
+      --shadow-lg: 5px 5px 0 #111;
+      --radius: 8px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111111;
+      --surface: #1c1c1c;
+      --border: #3a3a3a;
+      --text: #f0f0f0;
+      --text-muted: #888888;
+      --shadow: 3px 3px 0 #3a3a3a;
+      --shadow-lg: 5px 5px 0 #3a3a3a;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ─── PROFILE PICKER OVERLAY ─────────────────────────────── */
+    .picker-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.25s;
+    }
+
+    .picker-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .picker-box {
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .picker-logo {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .picker-logo em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .picker-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 48px;
+    }
+
+    .picker-who {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .picker-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .picker-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 20px 28px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .picker-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .avatar-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 28px;
+      color: #fff;
+      border: 3px solid var(--border);
+    }
+
+    .picker-name {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .picker-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo {
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.5px;
+      user-select: none;
+    }
+
+    .logo em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    #backBtn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    #backBtn:hover {
+      color: var(--text);
+    }
+
+    /* Profile pill */
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px 5px 6px;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .profile-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .avatar-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ─── BUTTONS ────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s, box-shadow 0.1s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+    }
+
+    .btn-danger {
+      background: #ff6b6b;
+      color: #111;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    .btn-icon {
+      padding: 7px;
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+      border-radius: 6px;
+    }
+
+    /* ─── LIST VIEW ──────────────────────────────────────────── */
+    #listView {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .list-header {
+      margin-bottom: 28px;
+    }
+
+    .list-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+
+    .list-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    /* ─── IDEA CARD ──────────────────────────────────────────── */
+    .idea-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .idea-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .card-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+
+    .card-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* status badge */
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 4px;
+      border: 1.5px solid;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* ─── EMPTY STATE ────────────────────────────────────────── */
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 80px 24px;
+    }
+
+    .empty-icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    /* ─── DETAIL VIEW ────────────────────────────────────────── */
+    #detailView {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    .idea-hero {
+      margin-bottom: 24px;
+    }
+
+    .idea-hero-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .idea-title-text {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .idea-summary-text {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .idea-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .idea-meta-row .avatar-sm {
+      width: 20px;
+      height: 20px;
+      font-size: 9px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    .status-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 5px 28px 5px 10px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23777'/%3E%3C/svg%3E") no-repeat right 8px center;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .status-select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .detail-divider {
+      border: none;
+      border-top: 2px solid var(--border);
+      margin: 24px 0;
+    }
+
+    /* timeline area */
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .step-count-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    /* ─── TIMELINE ───────────────────────────────────────────── */
+    .timeline {
+      position: relative;
+      padding-left: 52px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 17px;
+      top: 24px;
+      bottom: 24px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline:empty::before {
+      display: none;
+    }
+
+    .step-entry {
+      position: relative;
+      padding-bottom: 20px;
+    }
+
+    .step-entry:last-child {
+      padding-bottom: 0;
+    }
+
+    .step-avatar {
+      position: absolute;
+      left: -52px;
+      top: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      z-index: 1;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.12s;
+    }
+
+    .step-card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 20px;
+      border: 2px solid;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      /* color & border-color set inline */
+    }
+
+    .step-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .step-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .step-card:hover .step-actions {
+      opacity: 1;
+    }
+
+    .step-content {
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .step-links {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .step-link-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--bg);
+      font-size: 13px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .step-link-item:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow);
+    }
+
+    .step-link-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .step-link-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-link-type {
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .step-link-url {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* yt embed */
+    .yt-wrap {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .yt-embed {
+      position: relative;
+      padding-bottom: 56.25%;
+    }
+
+    .yt-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* timeline empty state */
+    .timeline-empty {
+      text-align: center;
+      padding: 48px 24px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .timeline-empty p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* ─── MODALS ─────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .52);
+      z-index: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 6px 6px 0 var(--border);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(.96) translateY(10px);
+      transition: transform 0.18s;
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+      background: var(--surface);
+    }
+
+    /* ─── FORMS ──────────────────────────────────────────────── */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.6;
+    }
+
+    /* step type selector */
+    .type-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .type-btn {
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .type-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow);
+    }
+
+    .type-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--border);
+    }
+
+    /* link rows */
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .link-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 36px;
+      gap: 7px;
+      align-items: center;
+    }
+
+    /* ─── SETTINGS PANEL ─────────────────────────────────────── */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 490;
+      display: none;
+    }
+
+    .settings-backdrop.open {
+      display: block;
+    }
+
+    .settings-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 360px;
+      background: var(--surface);
+      border-left: 2px solid var(--border);
+      z-index: 500;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(.4, 0, .2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settings-panel.open {
+      transform: translateX(0);
+    }
+
+    .settings-header {
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .settings-body {
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .settings-section h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-info {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    .settings-info strong {
+      color: var(--text);
+    }
+
+    hr.div {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .sync-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1.5px solid;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .sync-badge.ok {
+      color: #166534;
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .sync-badge.off {
+      color: #9a3412;
+      border-color: #ea580c;
+      background: #fff7ed;
+    }
+
+    [data-theme="dark"] .sync-badge.ok {
+      background: #052e16;
+      color: #4ade80;
+    }
+
+    [data-theme="dark"] .sync-badge.off {
+      background: #1c0a00;
+      color: #fb923c;
+    }
+
+    /* ─── TOAST ──────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 11px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 4px 4px 0 var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 800;
+      transform: translateY(60px);
+      opacity: 0;
+      transition: transform 0.25s, opacity 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ─── SECTION TABS ──────────────────────────────────────────── */
+    .section-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-tab {
+      padding: 8px 18px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .section-tab:hover { color: var(--text); }
+
+    .section-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ─── LEADS VIEW ─────────────────────────────────────────────── */
+    #leadsView {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    #leadDetailView {
+      display: none;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    /* Stack the drafts / updates columns on narrower screens */
+    @media (max-width: 860px) {
+      .outreach-columns { grid-template-columns: 1fr; }
+    }
+
+    .leads-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .lead-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .lead-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lead-name { font-size: 16px; font-weight: 800; line-height: 1.3; }
+
+    .lead-contact { display: flex; flex-direction: column; gap: 4px; }
+
+    .lead-contact-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lead-name-text {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .lead-hero-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lead-contact-info { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+
+    .lead-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .lead-info-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .lead-info-row a:hover { text-decoration: underline; }
+
+    /* Draft tag selector — same shape as type-btn */
+    .draft-tag-btn {
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .draft-tag-btn:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow); }
+    .draft-tag-btn.active { background: var(--accent); color: #111; border-color: var(--border); }
+
+    /* Final-version draft card highlight */
+    .step-card.is-final {
+      border-color: #16a34a;
+      box-shadow: 3px 3px 0 #16a34a;
+    }
+
+    #draftMessage { min-height: 180px; line-height: 1.7; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+
+    /* Touch devices: step actions must always be visible (no hover) */
+    @media (hover: none) {
+      .step-actions {
+        opacity: 1;
+      }
+    }
+
+    /* Tablet ≤ 768px — modals become bottom sheets */
+    @media (max-width: 768px) {
+      .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        border-radius: 20px 20px 0 0;
+        max-width: 100%;
+        box-shadow: 0 -5px 0 var(--border);
+        transform: translateY(40px);
+      }
+
+      .modal-overlay.open .modal {
+        transform: translateY(0);
+      }
+
+      .idea-hero-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .hero-actions {
+        width: 100%;
+        margin-left: 0;
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Phone ≤ 480px */
+    @media (max-width: 480px) {
+      header {
+        padding: 10px 12px;
+        gap: 6px;
+      }
+
+      .logo {
+        font-size: 16px;
+      }
+
+      /* Hide logo when back button is visible (detail view) */
+      body[data-view="detail"] .logo {
+        display: none;
+      }
+
+      /* Profile pill → avatar only */
+      #pillName {
+        display: none;
+      }
+
+      .profile-pill {
+        padding: 4px;
+        border-radius: 50%;
+        width: 34px;
+        height: 34px;
+      }
+
+      /* Shorten new idea button */
+      #newIdeaBtn .btn-label {
+        display: none;
+      }
+
+      #newIdeaBtn .btn-short {
+        display: inline;
+      }
+
+      #newIdeaBtn {
+        padding: 7px 12px;
+      }
+
+      #listView {
+        padding: 20px 14px 56px;
+      }
+
+      #detailView {
+        padding: 20px 14px 80px;
+      }
+
+      .list-title {
+        font-size: 22px;
+      }
+
+      .list-sub {
+        font-size: 13px;
+      }
+
+      /* Picker */
+      .picker-sub {
+        margin-bottom: 24px;
+        font-size: 13px;
+      }
+
+      .picker-cards {
+        gap: 10px;
+      }
+
+      .picker-card {
+        padding: 20px 12px;
+        gap: 10px;
+      }
+
+      .avatar-lg {
+        width: 52px;
+        height: 52px;
+        font-size: 20px;
+      }
+
+      .picker-name {
+        font-size: 16px;
+      }
+
+      .picker-hint {
+        font-size: 11px;
+      }
+
+      /* Cards */
+      .idea-card {
+        padding: 14px;
+      }
+
+      .card-footer {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* Detail hero */
+      .idea-title-text {
+        font-size: 21px;
+      }
+
+      .idea-summary-text {
+        font-size: 14px;
+      }
+
+      .hero-actions {
+        gap: 6px;
+      }
+
+      .status-select {
+        font-size: 11px;
+      }
+
+      /* Timeline */
+      .timeline {
+        padding-left: 40px;
+      }
+
+      .timeline::before {
+        left: 11px;
+      }
+
+      .step-avatar {
+        left: -40px;
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+        top: 11px;
+      }
+
+      .step-actions {
+        opacity: 1;
+      }
+
+      .step-badge {
+        font-size: 10px;
+        padding: 2px 7px;
+      }
+
+      .step-time {
+        margin-left: 0;
+      }
+
+      .step-by {
+        display: none;
+      }
+
+      /* redundant with avatar on small screens */
+
+      /* Link rows in forms */
+      .link-row {
+        grid-template-columns: 1fr 36px;
+        grid-template-rows: auto auto;
+      }
+
+      .link-row select {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .link-row input {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .link-row button {
+        grid-column: 2;
+        grid-row: 1/3;
+      }
+
+      /* Settings */
+      .settings-panel {
+        width: 100%;
+      }
+
+      /* Toast — full width */
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        width: auto;
+        text-align: center;
+      }
+
+      /* Leads responsive */
+      body[data-view="leadDetail"] .logo { display: none; }
+      body[data-view="companyDetail"] .logo { display: none; }
+      #newLeadBtn .btn-label { display: none; }
+      #newLeadBtn .btn-short { display: inline; }
+      #newLeadBtn { padding: 7px 12px; }
+      #leadsView { padding: 20px 14px 56px; }
+      #leadDetailView { padding: 20px 14px 80px; }
+      #companyDetailView { padding: 20px 14px 80px; }
+      .outreach-columns { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <!-- CSS additions for companies + two-column layout -->
+  <style>
+    /* ─── TWO-COLUMN OUTREACH ────────────────────────────────── */
+    .outreach-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .outreach-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .outreach-col-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+    }
+
+    /* ─── COMPANY DETAIL VIEW ────────────────────────────────── */
+    #companyDetailView {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    .company-person-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      margin-bottom: 8px;
+    }
+
+    .company-person-card:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .company-person-info { flex: 1; min-width: 0; }
+
+    .company-person-name { font-size: 14px; font-weight: 700; }
+
+    .company-person-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    /* ─── INLINE COPY BUTTON ─────────────────────────────────── */
+    .copy-btn {
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font);
+      margin-left: 6px;
+      flex-shrink: 0;
+      transition: color 0.1s, background 0.1s;
+    }
+
+    .copy-btn:hover { color: var(--text); background: var(--surface); }
+
+    /* ─── IN-FIELD COPY BUTTON ───────────────────────────────── */
+    .input-copy-wrap { position: relative; }
+
+    .input-copy-wrap input { padding-right: 64px; }
+
+    .field-copy-btn {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      transform: translateY(-50%);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font);
+      transition: color 0.1s, background 0.1s, transform 0.1s;
+    }
+
+    .field-copy-btn:hover {
+      color: #111;
+      background: var(--accent);
+      transform: translateY(-50%) translate(-1px, 0);
+    }
+
+    .field-copy-btn:active { transform: translateY(-50%); }
+
+    /* ─── UPDATES COLUMN ─────────────────────────────────────── */
+    .update-form {
+      margin-bottom: 16px;
+    }
+
+    .update-form textarea {
+      min-height: 110px;
+    }
+
+    .update-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .updates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .update-item {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 2px 2px 0 var(--border);
+      overflow: hidden;
+      transition: box-shadow 0.12s, transform 0.12s;
+    }
+
+    .update-item:hover { box-shadow: 3px 3px 0 var(--border); }
+
+    .update-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .update-head:hover { background: var(--bg); }
+
+    .update-num {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .update-date {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .update-preview {
+      flex: 1;
+      min-width: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .update-caret {
+      font-size: 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.15s;
+    }
+
+    .update-item.open .update-caret { transform: rotate(90deg); }
+
+    .update-body {
+      display: none;
+      padding: 10px 12px 10px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .update-item.open .update-body { display: block; }
+
+    .update-text {
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .update-body-foot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ─── COMPANY BADGE ON PERSON CARD ──────────────────────── */
+    .company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    /* ─── CARD SPACING FIX ───────────────────────────────────── */
+    #companiesGrid, #leadsGrid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ─── FILTER ROW ─────────────────────────────────────────── */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      min-height: 0;
+    }
+
+    .filter-pill {
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font);
+      transition: color 0.12s, background 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+
+    .filter-pill:hover { color: var(--text); border-color: var(--text-muted); }
+
+    .filter-pill.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--border);
+    }
+
+    .filter-company-select {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .filter-company-select:focus { border-color: var(--accent); }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── PROFILE PICKER ─────────────────────────────────────────────── -->
+  <div class="picker-overlay" id="pickerOverlay">
+    <div class="picker-box">
+      <div class="picker-logo">Track<em>My</em>Dea</div>
+      <div class="picker-sub">Your shared business idea workspace</div>
+      <div class="picker-who">Who are you?</div>
+      <div class="picker-cards">
+        <div class="picker-card" onclick="selectProfile('alex')">
+          <div class="avatar-lg" style="background:#2563eb">A</div>
+          <div class="picker-name">Alex</div>
+          <div class="picker-hint">Continue as Alex</div>
+        </div>
+        <div class="picker-card" onclick="selectProfile('sid')">
+          <div class="avatar-lg" style="background:#db2777">S</div>
+          <div class="picker-name">Sid</div>
+          <div class="picker-hint">Continue as Sid</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── HEADER ────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-left">
+      <button class="btn btn-ghost" id="backBtn" onclick="goBack()">← Ideas</button>
+      <div class="logo">Track<em>My</em>Dea</div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-icon btn-ghost" id="themeToggle" title="Toggle theme">🌙</button>
+      <button class="btn btn-icon btn-ghost" id="settingsBtn" title="Settings">⚙️</button>
+      <div class="profile-pill" id="profilePill" onclick="showPicker()" title="Switch profile">
+        <div class="avatar-sm" id="pillAvatar"></div>
+        <span id="pillName"></span>
+      </div>
+      <button class="btn btn-primary" id="newIdeaBtn"><span class="btn-label">+ New Idea</span><span class="btn-short" style="display:none">+</span></button>
+      <button class="btn btn-primary" id="newLeadBtn" style="display:none"><span class="btn-label">+ New Lead</span><span class="btn-short" style="display:none">+</span></button>
+    </div>
+  </header>
+
+  <!-- ─── LIST VIEW ─────────────────────────────────────────────────── -->
+  <div id="listView">
+    <div class="list-header">
+      <div class="section-tabs">
+        <button class="section-tab active">💡 Ideas</button>
+        <button class="section-tab" onclick="showSection('outreach')">📧 Outreach</button>
+      </div>
+      <div class="list-title">Your Ideas</div>
+      <div class="list-sub">Capture ideas. Build them step by step.</div>
+    </div>
+    <div class="ideas-grid" id="ideasGrid"></div>
+  </div>
+
+  <!-- ─── DETAIL VIEW ───────────────────────────────────────────────── -->
+  <div id="detailView">
+    <div class="idea-hero" id="ideaHero"></div>
+    <hr class="detail-divider">
+    <div class="timeline-header">
+      <div>
+        <div class="timeline-label">Progress Timeline</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="step-count-tag" id="stepCountTag"></span>
+        <button class="btn btn-primary btn-sm" onclick="openAddStep()">+ Add Step</button>
+      </div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="timeline-empty" id="timelineEmpty" style="display:none">
+      <p>No steps yet — start building this idea progressively.</p>
+      <button class="btn btn-primary btn-sm" onclick="openAddStep()">+ Add First Step</button>
+    </div>
+  </div>
+
+  <!-- ─── LEADS (OUTREACH) VIEW ───────────────────────────────────────── -->
+  <div id="leadsView" style="display:none">
+    <div class="list-header">
+      <div class="section-tabs">
+        <button class="section-tab" onclick="showSection('ideas')">💡 Ideas</button>
+        <button class="section-tab active">📧 Outreach</button>
+      </div>
+      <div class="list-title">Outreach</div>
+      <div class="list-sub">Companies and people for your LinkedIn email campaign.</div>
+    </div>
+    <div class="outreach-columns">
+      <div class="outreach-col">
+        <div class="outreach-col-header">
+          <span class="outreach-col-title">🏢 Companies</span>
+          <button class="btn btn-sm btn-primary" onclick="openNewCompany()">+ Add</button>
+        </div>
+        <div class="filter-row" id="companyFilters"></div>
+        <div id="companiesGrid"></div>
+      </div>
+      <div class="outreach-col">
+        <div class="outreach-col-header">
+          <span class="outreach-col-title">👤 People</span>
+          <button class="btn btn-sm btn-primary" onclick="openNewLead()">+ Add</button>
+        </div>
+        <div class="filter-row" id="leadFilters"></div>
+        <div id="leadsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── LEAD DETAIL VIEW ─────────────────────────────────────────────── -->
+  <div id="leadDetailView">
+    <div class="lead-hero" id="leadHero"></div>
+    <hr class="detail-divider">
+    <div class="outreach-columns">
+
+      <!-- LEFT: Message Drafts -->
+      <div class="outreach-col">
+        <div class="timeline-header">
+          <div>
+            <div class="timeline-label">Message Drafts</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="step-count-tag" id="draftCountTag"></span>
+            <button class="btn btn-primary btn-sm" onclick="openAddDraft()">+ Add Draft</button>
+          </div>
+        </div>
+        <div class="timeline" id="draftTimeline"></div>
+        <div class="timeline-empty" id="draftTimelineEmpty" style="display:none">
+          <p>No drafts yet — write the first message version below.</p>
+          <button class="btn btn-primary btn-sm" onclick="openAddDraft()">+ Write First Draft</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Updates -->
+      <div class="outreach-col">
+        <div class="timeline-header">
+          <div>
+            <div class="timeline-label">Updates</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="step-count-tag" id="updateCountTag"></span>
+            <button class="btn btn-primary btn-sm" id="addUpdateBtn" onclick="toggleUpdateForm()">+ Add Update</button>
+          </div>
+        </div>
+        <div class="update-form" id="updateForm" style="display:none">
+          <textarea id="updateInput" rows="4"
+            placeholder="Log an update… e.g. Sent connection request, replied on LinkedIn, scheduled a call for Tuesday."></textarea>
+          <div class="update-form-actions">
+            <button class="btn btn-sm" onclick="cancelUpdateForm()">Cancel</button>
+            <button class="btn btn-primary btn-sm" onclick="saveUpdate()">Save Update</button>
+          </div>
+        </div>
+        <div class="updates-list" id="updatesList"></div>
+        <div class="timeline-empty" id="updatesEmpty" style="display:none">
+          <p>No updates yet — log your first interaction with this person.</p>
+          <button class="btn btn-primary btn-sm" onclick="toggleUpdateForm()">+ Add First Update</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── COMPANY DETAIL VIEW ─────────────────────────────────────────── -->
+  <div id="companyDetailView">
+    <div class="lead-hero" id="companyHero"></div>
+    <hr class="detail-divider">
+    <div class="timeline-header">
+      <div>
+        <div class="timeline-label">People at this Company</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="step-count-tag" id="companyPeopleCount"></span>
+        <button class="btn btn-primary btn-sm" onclick="openNewLeadForCompany()">+ Add Person</button>
+      </div>
+    </div>
+    <div id="companyPeopleList"></div>
+    <div class="timeline-empty" id="companyPeopleEmpty" style="display:none">
+      <p>No people linked to this company yet.</p>
+      <button class="btn btn-primary btn-sm" onclick="openNewLeadForCompany()">+ Add First Person</button>
+    </div>
+  </div>
+
+  <!-- ─── NEW / EDIT IDEA MODAL ─────────────────────────────────────── -->
+  <div class="modal-overlay" id="ideaModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="ideaModalTitle">New Idea</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('ideaModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="ideaTitleInput">Title *</label>
+          <input type="text" id="ideaTitleInput" placeholder="e.g. Subscription box for indie gamers" maxlength="200">
+        </div>
+        <div class="form-group">
+          <label for="ideaSummaryInput">One-line Summary</label>
+          <input type="text" id="ideaSummaryInput" placeholder="A single sentence describing the core concept"
+            maxlength="300">
+        </div>
+        <div class="form-group">
+          <label for="ideaStatusInput">Status</label>
+          <select id="ideaStatusInput">
+            <option value="exploring">🟢 Exploring</option>
+            <option value="researching">🔵 Researching</option>
+            <option value="validating">🟡 Validating</option>
+            <option value="validated">✅ Validated</option>
+            <option value="on_hold">⏸️ On Hold</option>
+            <option value="dropped">🗑️ Dropped</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('ideaModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveIdeaBtn">Save Idea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ADD / EDIT STEP MODAL ─────────────────────────────────────── -->
+  <div class="modal-overlay" id="stepModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="stepModalTitle">Add Step</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('stepModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Step Type</label>
+          <div class="type-grid" id="typeGrid"></div>
+        </div>
+        <div class="form-group">
+          <label for="stepContent">Content *</label>
+          <textarea id="stepContent" rows="5" placeholder="What's on your mind?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Links (optional)</label>
+          <div class="links-list" id="stepLinksList"></div>
+          <button class="btn btn-sm" id="addStepLinkBtn" style="margin-top:7px;align-self:flex-start">+ Add
+            Link</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('stepModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveStepBtn">Save Step</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NEW / EDIT LEAD MODAL ───────────────────────────────────────── -->
+  <div class="modal-overlay" id="leadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="leadModalTitle">New Lead</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('leadModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="leadNameInput">Name *</label>
+          <input type="text" id="leadNameInput" placeholder="e.g. Jane Smith" maxlength="200">
+        </div>
+        <div class="form-group">
+          <label for="leadRoleInput">Role / Title</label>
+          <input type="text" id="leadRoleInput" placeholder="e.g. VP of Engineering at Acme" maxlength="300">
+        </div>
+        <div class="form-group">
+          <label for="leadEmailInput">Email</label>
+          <div class="input-copy-wrap">
+            <input type="text" id="leadEmailInput" placeholder="jane@company.com" maxlength="300">
+            <button type="button" class="field-copy-btn" onclick="copyField('leadEmailInput','✓ Email copied')">Copy</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="leadPhoneInput">Phone</label>
+          <div class="input-copy-wrap">
+            <input type="tel" id="leadPhoneInput" placeholder="+1 555 123 4567" maxlength="50">
+            <button type="button" class="field-copy-btn" onclick="copyField('leadPhoneInput','✓ Phone copied')">Copy</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="leadLinkedinInput">LinkedIn URL</label>
+          <div class="input-copy-wrap">
+            <input type="url" id="leadLinkedinInput" placeholder="https://linkedin.com/in/janesmith">
+            <button type="button" class="field-copy-btn" onclick="copyField('leadLinkedinInput','✓ URL copied')">Copy</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <button type="button" class="btn btn-sm btn-primary" id="fetchLiBtn" onclick="fetchFromLinkedIn()">⚡ Fetch from LinkedIn</button>
+            <img id="leadPhotoPreview" alt="" style="display:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--border);object-fit:cover">
+            <span id="fetchLiStatus" style="font-size:12px;color:var(--text-muted)"></span>
+          </div>
+          <input type="hidden" id="leadPhotoUrl">
+        </div>
+        <div class="form-group">
+          <label for="leadCompanyInput">Company</label>
+          <select id="leadCompanyInput">
+            <option value="">— No company —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="leadNotesInput">Notes</label>
+          <textarea id="leadNotesInput" rows="2" placeholder="Context about this person…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="leadStatusInput">Status</label>
+          <select id="leadStatusInput">
+            <option value="not_contacted">Not Contacted</option>
+            <option value="in_progress">In Progress</option>
+            <option value="connected">Connected</option>
+            <option value="replied">Replied</option>
+            <option value="converted">Converted</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('leadModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveLeadBtn">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NEW / EDIT COMPANY MODAL ─────────────────────────────────────── -->
+  <div class="modal-overlay" id="companyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="companyModalTitle">New Company</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('companyModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="companyNameInput">Company Name *</label>
+          <input type="text" id="companyNameInput" placeholder="e.g. Acme Corp" maxlength="200">
+        </div>
+        <div class="form-group">
+          <label for="companyWebsiteInput">Website</label>
+          <input type="url" id="companyWebsiteInput" placeholder="https://acme.com">
+        </div>
+        <div class="form-group">
+          <label for="companyLinkedinInput">LinkedIn URL</label>
+          <input type="url" id="companyLinkedinInput" placeholder="https://linkedin.com/company/acme">
+        </div>
+        <div class="form-group">
+          <label for="companyNotesInput">Notes</label>
+          <textarea id="companyNotesInput" rows="2" placeholder="Industry, size, why interesting…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="companyStatusInput">Status</label>
+          <select id="companyStatusInput">
+            <option value="prospect">Prospect</option>
+            <option value="reached_out">Reached Out</option>
+            <option value="in_talks">In Talks</option>
+            <option value="partner">Partner</option>
+            <option value="not_relevant">Not Relevant</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('companyModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveCompanyBtn">Save Company</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ADD / EDIT DRAFT MODAL ───────────────────────────────────────── -->
+  <div class="modal-overlay" id="draftModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="draftModalTitle">Add Draft</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('draftModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Tag</label>
+          <div class="type-grid" id="draftTagGrid"></div>
+        </div>
+        <div class="form-group">
+          <label for="draftMessage">Message *</label>
+          <textarea id="draftMessage" placeholder="Write your message here…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('draftModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveDraftBtn">Save Draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SETTINGS PANEL ────────────────────────────────────────────── -->
+  <div class="settings-backdrop" id="settingsBg"></div>
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="btn btn-icon btn-ghost" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-section">
+        <h3>Database <span class="sync-badge off" id="syncBadge">–</span></h3>
+        <p class="settings-info" id="syncMsg">Loading…</p>
+      </div>
+      <hr class="div">
+      <div class="settings-section">
+        <h3>Backup</h3>
+        <p class="settings-info">Export all your ideas as JSON, or restore from a backup.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="exportBtn">↓ Export JSON</button>
+          <button class="btn btn-sm" id="importBtn">↑ Import JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+      <hr class="div">
+      <div class="settings-section">
+        <h3>Leads Table SQL</h3>
+        <p class="settings-info">Run this in your Supabase SQL editor to enable the Outreach section:
+          <br><br>
+          <code style="font-size:11px;line-height:1.8;display:block;white-space:pre-wrap;color:var(--text)">create table public.leads (
+  id text primary key,
+  name text not null,
+  email text default '',
+  phone text default '',
+  role text default '',
+  photo_url text default '',
+  linkedin_url text default '',
+  notes text default '',
+  status text not null default 'not_contacted',
+  company_id text default '',
+  created_by text,
+  created_at timestamptz,
+  updated_at timestamptz,
+  drafts jsonb default '[]'::jsonb,
+  updates jsonb default '[]'::jsonb
+);
+alter table public.leads enable row level security;
+create policy "open access" on public.leads
+  for all to anon using (true) with check (true);
+
+create table public.companies (
+  id text primary key,
+  name text not null,
+  website text default '',
+  linkedin_url text default '',
+  notes text default '',
+  status text not null default 'prospect',
+  created_by text,
+  created_at timestamptz,
+  updated_at timestamptz
+);
+alter table public.companies enable row level security;
+create policy "open access" on public.companies
+  for all to anon using (true) with check (true);</code>
+        </p>
+      </div>
+      <hr class="div">
+      <div class="settings-section">
+        <h3>About</h3>
+        <p class="settings-info">TrackMyDea v2.0 — Your shared idea workspace.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TOAST ─────────────────────────────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ════════════════════════════════════════════════════════════════
+    // ⚙️  SUPABASE CONFIG — fill these in, then deploy
+    // ════════════════════════════════════════════════════════════════
+    const SUPABASE_URL = 'https://xwjtxtwwckdysmrqhtmj.supabase.co';   // e.g. 'https://xyzxyz.supabase.co'
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3anR4dHd3Y2tkeXNtcnFodG1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1MTk0MzksImV4cCI6MjA5ODA5NTQzOX0.aR-AeOCs3Ly4kDwJxSUDQSKSkzebk-LVX3R8Y-4QxfE';   // anon/public key from Supabase → Settings → API
+
+    // Local companion service (profile_api.py) that fetches LinkedIn profile data.
+    // Run `python profile_api.py` from this folder and keep it running.
+    const PROFILE_API_URL = 'http://127.0.0.1:5001';
+
+    // ════════════════════════════════════════════════════════════════
+    // CONSTANTS
+    // ════════════════════════════════════════════════════════════════
+    const PROFILES = {
+      alex: { id: 'alex', name: 'Alex', color: '#2563eb', initial: 'A' },
+      sid: { id: 'sid', name: 'Sid', color: '#db2777', initial: 'S' },
+    };
+
+    const STEP_TYPES = {
+      thought: { icon: '💭', label: 'Thought', color: '#7c3aed', tip: 'What is your gut feeling or instinct about this?' },
+      research: { icon: '🔬', label: 'Research', color: '#0891b2', tip: 'What did you find? Data, stats, market info…' },
+      resource: { icon: '🔗', label: 'Resource', color: '#059669', tip: 'Add a useful link, article, video, or tool.' },
+      note: { icon: '📝', label: 'Note', color: '#d97706', tip: 'A reminder, observation, or something to remember.' },
+      question: { icon: '❓', label: 'Question', color: '#ea580c', tip: 'What are you trying to figure out?' },
+      decision: { icon: '✅', label: 'Decision', color: '#16a34a', tip: 'What was decided, and why?' },
+      update: { icon: '📊', label: 'Update', color: '#6b7280', tip: 'What is the current status or latest development?' },
+    };
+
+    const STATUSES = {
+      exploring: { label: 'Exploring', color: '#15803d', bg: '#f0fdf4', darkBg: '#052e16' },
+      researching: { label: 'Researching', color: '#1d4ed8', bg: '#eff6ff', darkBg: '#0a1428' },
+      validating: { label: 'Validating', color: '#c2410c', bg: '#fff7ed', darkBg: '#1c0800' },
+      validated: { label: 'Validated', color: '#7c3aed', bg: '#faf5ff', darkBg: '#16082e' },
+      on_hold: { label: 'On Hold', color: '#92400e', bg: '#fef3c7', darkBg: '#1a1000' },
+      dropped: { label: 'Dropped', color: '#991b1b', bg: '#fef2f2', darkBg: '#1c0000' },
+    };
+
+    const DRAFT_TAGS = {
+      draft:     { icon: '📝', label: 'Draft',          color: '#d97706', tip: 'A new message draft — work in progress.' },
+      suggested: { icon: '💡', label: 'Suggested Edit',  color: '#7c3aed', tip: 'Alternative wording or a suggested improvement.' },
+      final:     { icon: '✅', label: 'Final Version',   color: '#16a34a', tip: 'The approved message — ready to send.' },
+      sent:      { icon: '📤', label: 'Sent',            color: '#0891b2', tip: 'This exact version was sent to the contact.' },
+      archived:  { icon: '🗄️', label: 'Archived',        color: '#6b7280', tip: 'Old draft — kept for reference.' },
+    };
+
+    const LEAD_STATUSES = {
+      not_contacted: { label: 'Not Contacted', color: '#6b7280', bg: '#f9fafb', darkBg: '#111827' },
+      in_progress:   { label: 'In Progress',   color: '#d97706', bg: '#fffbeb', darkBg: '#1a1000' },
+      connected:     { label: 'Connected',     color: '#7c3aed', bg: '#faf5ff', darkBg: '#16082e' },
+      replied:       { label: 'Replied',       color: '#0891b2', bg: '#ecfeff', darkBg: '#082030' },
+      converted:     { label: 'Converted',     color: '#16a34a', bg: '#f0fdf4', darkBg: '#052e16' },
+      closed:        { label: 'Closed',        color: '#991b1b', bg: '#fef2f2', darkBg: '#1c0000' },
+    };
+
+    const COMPANY_STATUSES = {
+      prospect:     { label: 'Prospect',     color: '#6b7280', bg: '#f9fafb', darkBg: '#111827' },
+      reached_out:  { label: 'Reached Out',  color: '#d97706', bg: '#fffbeb', darkBg: '#1a1000' },
+      in_talks:     { label: 'In Talks',     color: '#0891b2', bg: '#ecfeff', darkBg: '#082030' },
+      partner:      { label: 'Partner',      color: '#16a34a', bg: '#f0fdf4', darkBg: '#052e16' },
+      not_relevant: { label: 'Not Relevant', color: '#991b1b', bg: '#fef2f2', darkBg: '#1c0000' },
+    };
+
+    const KEY_IDEAS = 'tmd_ideas';
+    const KEY_LEADS = 'tmd_leads';
+    const KEY_COMPANIES = 'tmd_companies';
+    const KEY_PROF = 'tmd_profile';
+
+    // ════════════════════════════════════════════════════════════════
+    // STATE
+    // ════════════════════════════════════════════════════════════════
+    let ideas = JSON.parse(localStorage.getItem(KEY_IDEAS) || '[]');
+    let leads = JSON.parse(localStorage.getItem(KEY_LEADS) || '[]');
+    let companies = JSON.parse(localStorage.getItem(KEY_COMPANIES) || '[]');
+    let activeProf = localStorage.getItem(KEY_PROF) || null;
+    let currentIdea = null;
+    let currentLead = null;
+    let currentCompany = null;
+    let editingIdeaId = null;
+    let editingStepId = null;
+    let editingLeadId = null;
+    let editingDraftId = null;
+    let editingCompanyId = null;
+    let stepLinkIdx = 0;
+    let stepTypeActive = 'thought';
+    let draftTagActive = 'draft';
+    let filterLeadStatus = '';
+    let filterLeadCompany = '';
+    let filterCompanyStatus = '';
+
+    // ════════════════════════════════════════════════════════════════
+    // UTILS
+    // ════════════════════════════════════════════════════════════════
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    function esc(s) {
+      if (!s) return '';
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtDate(iso) {
+      return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function timeAgo(iso) {
+      const s = Math.floor((Date.now() - new Date(iso)) / 1000);
+      if (s < 60) return 'just now';
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      const d = Math.floor(h / 24);
+      if (d < 30) return `${d}d ago`;
+      return fmtDate(iso);
+    }
+
+    function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+
+    function toast(msg, ms = 3000) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // LINK HELPERS
+    // ════════════════════════════════════════════════════════════════
+    const LINK_TYPES = ['youtube', 'reddit', 'facebook', 'twitter', 'linkedin', 'instagram', 'tiktok', 'other'];
+    const LINK_LABEL = {
+      youtube: '▶ YouTube', reddit: 'Reddit', facebook: 'Facebook',
+      twitter: 'Twitter/X', linkedin: 'LinkedIn', instagram: 'Instagram',
+      tiktok: 'TikTok', other: 'Link',
+    };
+    const LINK_ICON = {
+      youtube: '▶️', reddit: '🔴', facebook: '🔵', twitter: '🐦',
+      linkedin: '💼', instagram: '📸', tiktok: '🎵', other: '🔗',
+    };
+
+    function detectType(url) {
+      if (!url) return 'other';
+      const u = url.toLowerCase();
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+      if (u.includes('reddit.com')) return 'reddit';
+      if (u.includes('facebook.com') || u.includes('fb.com')) return 'facebook';
+      if (u.includes('twitter.com') || u.includes('x.com')) return 'twitter';
+      if (u.includes('linkedin.com')) return 'linkedin';
+      if (u.includes('instagram.com')) return 'instagram';
+      if (u.includes('tiktok.com')) return 'tiktok';
+      return 'other';
+    }
+
+    function getYtId(url) {
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function buildLinkRow(link, i) {
+      const t = link.type || detectType(link.url || '');
+      const opts = LINK_TYPES.map(x =>
+        `<option value="${x}"${t === x ? ' selected' : ''}>${LINK_LABEL[x]}</option>`
+      ).join('');
+      return `
+    <div class="link-row" id="slr_${i}">
+      <select>${opts}</select>
+      <input type="url" placeholder="https://…" value="${esc(link.url || '')}"
+        oninput="autoTypeLink(this,${i})">
+      <button class="btn btn-sm btn-icon btn-ghost"
+        onclick="document.getElementById('slr_${i}').remove()" title="Remove">✕</button>
+    </div>`;
+    }
+
+    function autoTypeLink(input, i) {
+      const row = document.getElementById(`slr_${i}`);
+      if (row) row.querySelector('select').value = detectType(input.value);
+    }
+
+    function collectLinks(listId) {
+      return Array.from(document.querySelectorAll(`#${listId} .link-row`)).map(row => ({
+        type: row.querySelector('select').value,
+        url: row.querySelector('input[type="url"]').value.trim(),
+      })).filter(l => l.url);
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // SUPABASE
+    // ════════════════════════════════════════════════════════════════
+    let db = null;
+
+    function initDB() {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return;
+      db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
+    // Map between our JS object shape and the DB row shape
+    function toRow(idea) {
+      return {
+        id: idea.id,
+        title: idea.title,
+        summary: idea.summary || '',
+        status: idea.status || 'exploring',
+        created_by: idea.createdBy || 'sid',
+        created_at: idea.createdAt,
+        updated_at: idea.updatedAt,
+        steps: idea.steps || [],
+      };
+    }
+    function fromRow(row) {
+      return {
+        id: row.id,
+        title: row.title,
+        summary: row.summary,
+        status: row.status,
+        createdBy: row.created_by,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        steps: row.steps || [],
+      };
+    }
+
+    // Show DB errors instead of swallowing them (throttled so saves don't spam)
+    let _lastDbErrToast = 0;
+    function dbErr(label, e) {
+      console.error(label, e);
+      const now = Date.now();
+      if (now - _lastDbErrToast > 4000) {
+        _lastDbErrToast = now;
+        toast('⚠️ Cloud sync failed — ' + (e?.message || 'check console'));
+      }
+    }
+
+    async function dbLoad() {
+      if (!db) return false;
+      try {
+        const { data, error } = await db
+          .from('ideas').select('*').order('created_at', { ascending: true });
+        if (error) throw error;
+        // Guard: never let an empty cloud table wipe out local data — push local up instead
+        if ((!data || data.length === 0) && ideas.length > 0) {
+          const { error: upErr } = await db.from('ideas').upsert(ideas.map(toRow));
+          if (upErr) throw upErr;
+          return true;
+        }
+        ideas = data.map(fromRow);
+        saveLocal();
+        return true;
+      } catch (e) {
+        dbErr('DB load failed', e);
+        return false;
+      }
+    }
+
+    async function dbUpsert(idea) {
+      if (!db) return;
+      try {
+        const { error } = await db.from('ideas').upsert(toRow(idea));
+        if (error) throw error;
+      } catch (e) { dbErr('DB upsert failed', e); }
+    }
+
+    async function dbDelete(id) {
+      if (!db) return;
+      try {
+        const { error } = await db.from('ideas').delete().eq('id', id);
+        if (error) throw error;
+      } catch (e) { console.error('DB delete failed', e); }
+    }
+
+    async function dbUpsertAll() {
+      if (!db) return;
+      try {
+        const { error } = await db.from('ideas').upsert(ideas.map(toRow));
+        if (error) throw error;
+      } catch (e) { console.error('DB upsertAll failed', e); }
+    }
+
+    function dbSubscribe() {
+      if (!db) return;
+      db.channel('ideas-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'ideas' }, payload => {
+          const { eventType, new: row, old: oldRow } = payload;
+          if (eventType === 'INSERT' || eventType === 'UPDATE') {
+            const idea = fromRow(row);
+            const idx = ideas.findIndex(i => i.id === idea.id);
+            if (idx !== -1) ideas[idx] = idea;
+            else ideas.push(idea);
+          } else if (eventType === 'DELETE') {
+            ideas = ideas.filter(i => i.id !== oldRow.id);
+          }
+          saveLocal();
+          renderList();
+          const affectedId = row?.id || oldRow?.id;
+          if (document.body.dataset.view === 'detail' && currentIdea === affectedId) {
+            renderDetail();
+          }
+        })
+        .subscribe();
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // SUPABASE — LEADS
+    // ════════════════════════════════════════════════════════════════
+    function toLeadRow(lead) {
+      return {
+        id: lead.id, name: lead.name, email: lead.email || '', phone: lead.phone || '',
+        linkedin_url: lead.linkedinUrl || '', notes: lead.notes || '',
+        role: lead.role || '', photo_url: lead.photoUrl || '',
+        status: lead.status || 'not_contacted', company_id: lead.companyId || '',
+        created_by: lead.createdBy || 'sid',
+        created_at: lead.createdAt, updated_at: lead.updatedAt,
+        drafts: lead.drafts || [], updates: lead.updates || [],
+      };
+    }
+    function fromLeadRow(row) {
+      return {
+        id: row.id, name: row.name, email: row.email, phone: row.phone || '', linkedinUrl: row.linkedin_url,
+        notes: row.notes, role: row.role || '', photoUrl: row.photo_url || '',
+        status: row.status, companyId: row.company_id || '',
+        createdBy: row.created_by, createdAt: row.created_at, updatedAt: row.updated_at,
+        drafts: row.drafts || [], updates: row.updates || [],
+      };
+    }
+
+    async function dbLoadLeads() {
+      if (!db) return false;
+      try {
+        const { data, error } = await db.from('leads').select('*').order('created_at', { ascending: true });
+        if (error) throw error;
+        if ((!data || data.length === 0) && leads.length > 0) {
+          const { error: upErr } = await db.from('leads').upsert(leads.map(toLeadRow));
+          if (upErr) throw upErr;
+          return true;
+        }
+        leads = data.map(fromLeadRow);
+        saveLeadsLocal();
+        return true;
+      } catch (e) { dbErr('DB leads load failed', e); return false; }
+    }
+
+    async function dbUpsertLead(lead) {
+      if (!db) return;
+      try {
+        const { error } = await db.from('leads').upsert(toLeadRow(lead));
+        if (error) throw error;
+      } catch (e) { dbErr('DB lead upsert failed', e); }
+    }
+
+    async function dbDeleteLead(id) {
+      if (!db) return;
+      try {
+        const { error } = await db.from('leads').delete().eq('id', id);
+        if (error) throw error;
+      } catch (e) { dbErr('DB lead delete failed', e); }
+    }
+
+    function dbSubscribeLeads() {
+      if (!db) return;
+      db.channel('leads-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, payload => {
+          const { eventType, new: row, old: oldRow } = payload;
+          if (eventType === 'INSERT' || eventType === 'UPDATE') {
+            const lead = fromLeadRow(row);
+            const idx = leads.findIndex(l => l.id === lead.id);
+            if (idx !== -1) leads[idx] = lead; else leads.push(lead);
+          } else if (eventType === 'DELETE') {
+            leads = leads.filter(l => l.id !== oldRow.id);
+          }
+          saveLeadsLocal();
+          renderLeads();
+          const affectedId = row?.id || oldRow?.id;
+          if (document.body.dataset.view === 'leadDetail' && currentLead === affectedId) {
+            renderLeadDetail();
+          }
+        })
+        .subscribe();
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // SUPABASE — COMPANIES
+    // ════════════════════════════════════════════════════════════════
+    function toCompanyRow(c) {
+      return {
+        id: c.id, name: c.name, website: c.website || '', linkedin_url: c.linkedinUrl || '',
+        notes: c.notes || '', status: c.status || 'prospect', created_by: c.createdBy || 'sid',
+        created_at: c.createdAt, updated_at: c.updatedAt,
+      };
+    }
+    function fromCompanyRow(row) {
+      return {
+        id: row.id, name: row.name, website: row.website, linkedinUrl: row.linkedin_url,
+        notes: row.notes, status: row.status, createdBy: row.created_by,
+        createdAt: row.created_at, updatedAt: row.updated_at,
+      };
+    }
+
+    async function dbLoadCompanies() {
+      if (!db) return false;
+      try {
+        const { data, error } = await db.from('companies').select('*').order('created_at', { ascending: true });
+        if (error) throw error;
+        if ((!data || data.length === 0) && companies.length > 0) {
+          const { error: upErr } = await db.from('companies').upsert(companies.map(toCompanyRow));
+          if (upErr) throw upErr;
+          return true;
+        }
+        companies = data.map(fromCompanyRow);
+        saveCompaniesLocal();
+        return true;
+      } catch (e) { dbErr('DB companies load failed', e); return false; }
+    }
+
+    async function dbUpsertCompany(company) {
+      if (!db) return;
+      try {
+        const { error } = await db.from('companies').upsert(toCompanyRow(company));
+        if (error) throw error;
+      } catch (e) { dbErr('DB company upsert failed', e); }
+    }
+
+    async function dbDeleteCompany(id) {
+      if (!db) return;
+      try {
+        const { error } = await db.from('companies').delete().eq('id', id);
+        if (error) throw error;
+      } catch (e) { dbErr('DB company delete failed', e); }
+    }
+
+    function dbSubscribeCompanies() {
+      if (!db) return;
+      db.channel('companies-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'companies' }, payload => {
+          const { eventType, new: row, old: oldRow } = payload;
+          if (eventType === 'INSERT' || eventType === 'UPDATE') {
+            const co = fromCompanyRow(row);
+            const idx = companies.findIndex(c => c.id === co.id);
+            if (idx !== -1) companies[idx] = co; else companies.push(co);
+          } else if (eventType === 'DELETE') {
+            companies = companies.filter(c => c.id !== oldRow.id);
+          }
+          saveCompaniesLocal();
+          renderCompanies();
+          const affectedId = row?.id || oldRow?.id;
+          if (document.body.dataset.view === 'companyDetail' && currentCompany === affectedId) {
+            renderCompanyDetail();
+          }
+        })
+        .subscribe();
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // STORAGE
+    // ════════════════════════════════════════════════════════════════
+    function saveLocal() { localStorage.setItem(KEY_IDEAS, JSON.stringify(ideas)); }
+    function saveLeadsLocal() { localStorage.setItem(KEY_LEADS, JSON.stringify(leads)); }
+    function saveCompaniesLocal() { localStorage.setItem(KEY_COMPANIES, JSON.stringify(companies)); }
+
+    // commit(idea)  — pass the changed idea to upsert it; omit for delete
+    function commit(idea) {
+      saveLocal();
+      if (idea) dbUpsert(idea);
+    }
+    function commitLead(lead) {
+      saveLeadsLocal();
+      if (lead) dbUpsertLead(lead);
+    }
+    function commitCompany(company) {
+      saveCompaniesLocal();
+      if (company) dbUpsertCompany(company);
+    }
+
+    function setSyncBadge(ok, label) {
+      const el = document.getElementById('syncBadge');
+      const msg = document.getElementById('syncMsg');
+      el.textContent = label || (ok ? 'Connected' : 'Local only');
+      el.className = `sync-badge ${ok ? 'ok' : 'off'}`;
+      if (msg) msg.textContent = ok
+        ? 'Syncing to Supabase in real-time. Changes from Alex or Sid appear instantly.'
+        : 'No database configured. Data lives in this browser only. Add your Supabase URL and key to the HTML file to enable sync.';
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // PROFILE
+    // ════════════════════════════════════════════════════════════════
+    function selectProfile(id) {
+      activeProf = id;
+      localStorage.setItem(KEY_PROF, id);
+      hidePicker();
+      updateProfilePill();
+      showView('list');
+      renderList();
+    }
+
+    function showPicker() {
+      const el = document.getElementById('pickerOverlay');
+      el.style.display = 'flex';
+    }
+
+    function hidePicker() {
+      const el = document.getElementById('pickerOverlay');
+      el.style.display = 'none';
+    }
+
+    function updateProfilePill() {
+      if (!activeProf) return;
+      const p = PROFILES[activeProf];
+      document.getElementById('pillAvatar').style.background = p.color;
+      document.getElementById('pillAvatar').textContent = p.initial;
+      document.getElementById('pillName').textContent = p.name;
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // STATUS BADGE RENDERING
+    // ════════════════════════════════════════════════════════════════
+    function statusBadgeHtml(status) {
+      const s = STATUSES[status] || STATUSES.exploring;
+      const bg = isDark() ? s.darkBg : s.bg;
+      return `<span class="status-badge" style="color:${s.color};border-color:${s.color};background:${bg}">${s.label}</span>`;
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // LIST VIEW
+    // ════════════════════════════════════════════════════════════════
+    function renderList() {
+      const grid = document.getElementById('ideasGrid');
+      if (!ideas.length) {
+        grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">💡</div>
+        <h2>No ideas yet</h2>
+        <p>Start capturing your business ideas. Build them step by step, progressively.</p>
+        <button class="btn btn-primary" onclick="openNewIdea()">+ Add Your First Idea</button>
+      </div>`;
+        return;
+      }
+      grid.innerHTML = [...ideas].reverse().map(idea => {
+        const p = PROFILES[idea.createdBy] || PROFILES.sid;
+        const steps = idea.steps || [];
+        const lastStep = steps.length ? steps[steps.length - 1] : null;
+        const s = STATUSES[idea.status] || STATUSES.exploring;
+        const bg = isDark() ? s.darkBg : s.bg;
+
+        // collect all links from all steps
+        const totalLinks = steps.reduce((n, st) => n + (st.links || []).length, 0);
+
+        return `
+      <div class="idea-card" onclick="openDetail('${idea.id}')">
+        <div class="card-top">
+          <div class="card-title">${esc(idea.title)}</div>
+          <span class="status-badge" style="color:${s.color};border-color:${s.color};background:${bg};flex-shrink:0">${s.label}</span>
+        </div>
+        ${idea.summary ? `<div class="card-summary">${esc(idea.summary)}</div>` : ''}
+        <div class="card-footer">
+          <div class="card-footer-left">
+            <div class="avatar-sm" style="background:${p.color}">${p.initial}</div>
+            <span>${p.name}</span>
+          </div>
+          <div class="card-footer-right">
+            <span>${steps.length} step${steps.length !== 1 ? 's' : ''}</span>
+            ${totalLinks ? `· <span>${totalLinks} link${totalLinks !== 1 ? 's' : ''}</span>` : ''}
+            ${lastStep ? `· <span>${timeAgo(lastStep.createdAt)}</span>` : `· <span>${fmtDate(idea.createdAt)}</span>`}
+          </div>
+        </div>
+      </div>`;
+      }).join('');
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ROUTING (hash-based)
+    // ════════════════════════════════════════════════════════════════
+    function goList() {
+      history.pushState(null, '', '#');
+      showView('list');
+    }
+
+    function goLeads() {
+      history.pushState(null, '', '#outreach');
+      showView('leads');
+      renderCompanies();
+      renderLeads();
+    }
+
+    function resetOutreachFilters() {
+      filterLeadStatus = '';
+      filterLeadCompany = '';
+      filterCompanyStatus = '';
+    }
+
+    function goBack() {
+      const v = document.body.dataset.view;
+      if (v === 'leadDetail' || v === 'companyDetail') goLeads();
+      else goList();
+    }
+
+    function showSection(section) {
+      if (section === 'ideas') { goList(); renderList(); }
+      else { resetOutreachFilters(); goLeads(); }
+    }
+
+    function openDetail(id) {
+      currentIdea = id;
+      history.pushState(null, '', `#idea/${id}`);
+      showView('detail');
+      renderDetail();
+    }
+
+    function openLeadDetail(id) {
+      currentLead = id;
+      history.pushState(null, '', `#lead/${id}`);
+      // reset the inline update form when opening a different lead
+      const uf = document.getElementById('updateForm');
+      if (uf) uf.style.display = 'none';
+      const ui = document.getElementById('updateInput');
+      if (ui) ui.value = '';
+      showView('leadDetail');
+      renderLeadDetail();
+    }
+
+    function openCompanyDetail(id) {
+      currentCompany = id;
+      history.pushState(null, '', `#company/${id}`);
+      showView('companyDetail');
+      renderCompanyDetail();
+    }
+
+    function showView(v) {
+      document.getElementById('listView').style.display          = v === 'list'          ? '' : 'none';
+      document.getElementById('detailView').style.display        = v === 'detail'        ? 'block' : 'none';
+      document.getElementById('leadsView').style.display         = v === 'leads'         ? '' : 'none';
+      document.getElementById('leadDetailView').style.display    = v === 'leadDetail'    ? 'block' : 'none';
+      document.getElementById('companyDetailView').style.display = v === 'companyDetail' ? 'block' : 'none';
+      const isOutreachDetail = v === 'leadDetail' || v === 'companyDetail';
+      const isDetail = v === 'detail' || isOutreachDetail;
+      document.getElementById('backBtn').style.display = isDetail ? 'flex' : 'none';
+      document.getElementById('backBtn').textContent = isOutreachDetail ? '← Outreach' : '← Ideas';
+      document.getElementById('newIdeaBtn').style.display = v === 'list'  ? '' : 'none';
+      document.getElementById('newLeadBtn').style.display = v === 'leads' ? '' : 'none';
+      document.body.dataset.view = v;
+    }
+
+    window.addEventListener('popstate', () => {
+      const hash = location.hash;
+      if (hash.startsWith('#idea/')) {
+        const id = hash.slice(6);
+        if (ideas.find(i => i.id === id)) {
+          currentIdea = id; showView('detail'); renderDetail();
+        } else { showView('list'); renderList(); }
+      } else if (hash.startsWith('#lead/')) {
+        const id = hash.slice(6);
+        if (leads.find(l => l.id === id)) {
+          currentLead = id; showView('leadDetail'); renderLeadDetail();
+        } else goLeads();
+      } else if (hash.startsWith('#company/')) {
+        const id = hash.slice(9);
+        if (companies.find(c => c.id === id)) {
+          currentCompany = id; showView('companyDetail'); renderCompanyDetail();
+        } else goLeads();
+      } else if (hash === '#outreach') {
+        showView('leads'); renderLeads();
+      } else {
+        showView('list');
+        renderList();
+      }
+    });
+
+    // ════════════════════════════════════════════════════════════════
+    // DETAIL VIEW
+    // ════════════════════════════════════════════════════════════════
+    function renderDetail() {
+      const idea = ideas.find(i => i.id === currentIdea);
+      if (!idea) { goList(); return; }
+      const p = PROFILES[idea.createdBy] || PROFILES.sid;
+      const steps = idea.steps || [];
+
+      // Hero section
+      const statusOpts = Object.entries(STATUSES).map(([k, v]) =>
+        `<option value="${k}"${idea.status === k ? ' selected' : ''}>${v.label}</option>`
+      ).join('');
+
+      document.getElementById('ideaHero').innerHTML = `
+    <div class="idea-hero-top">
+      ${statusBadgeHtml(idea.status)}
+      <div class="hero-actions">
+        <select class="status-select" onchange="changeStatus('${idea.id}',this.value)">${statusOpts}</select>
+        <button class="btn btn-sm" onclick="openEditIdea('${idea.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="confirmDeleteIdea('${idea.id}')">Delete</button>
+      </div>
+    </div>
+    <div class="idea-title-text">${esc(idea.title)}</div>
+    ${idea.summary ? `<div class="idea-summary-text">${esc(idea.summary)}</div>` : ''}
+    <div class="idea-meta-row">
+      <div class="avatar-sm" style="background:${p.color}">${p.initial}</div>
+      <span>by <strong>${p.name}</strong></span>
+      <span>·</span>
+      <span>${fmtDate(idea.createdAt)}</span>
+      ${idea.updatedAt !== idea.createdAt
+          ? `<span>· updated ${timeAgo(idea.updatedAt)}</span>` : ''}
+    </div>`;
+
+      // Step count
+      document.getElementById('stepCountTag').textContent =
+        `${steps.length} step${steps.length !== 1 ? 's' : ''}`;
+
+      // Timeline
+      renderTimeline(idea);
+    }
+
+    function renderTimeline(idea) {
+      const steps = idea.steps || [];
+      const tl = document.getElementById('timeline');
+      const empty = document.getElementById('timelineEmpty');
+
+      if (!steps.length) {
+        tl.innerHTML = '';
+        tl.style.display = 'none';
+        empty.style.display = '';
+        return;
+      }
+      tl.style.display = '';
+      empty.style.display = 'none';
+
+      tl.innerHTML = steps.map(step => {
+        const sp = PROFILES[step.addedBy] || PROFILES.sid;
+        const st = STEP_TYPES[step.type] || STEP_TYPES.thought;
+        const links = step.links || [];
+
+        // YouTube embeds
+        const ytEmbeds = links
+          .filter(l => (l.type || detectType(l.url)) === 'youtube')
+          .map(l => {
+            const ytId = getYtId(l.url);
+            if (!ytId) return '';
+            return `<div class="yt-wrap"><div class="yt-embed">
+          <iframe src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+        </div></div>`;
+          }).join('');
+
+        const linkItems = links.map(l => {
+          const lt = l.type || detectType(l.url);
+          let domain = l.url;
+          try { domain = new URL(l.url).hostname.replace(/^www\./, ''); } catch { }
+          return `<a class="step-link-item" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="step-link-icon">${LINK_ICON[lt] || '🔗'}</span>
+        <div class="step-link-info">
+          <div class="step-link-type">${LINK_LABEL[lt] || 'Link'}</div>
+          <div class="step-link-url">${esc(domain)}</div>
+        </div>
+        <span style="color:var(--text-muted);font-size:12px">↗</span>
+      </a>`;
+        }).join('');
+
+        const editedNote = step.editedAt
+          ? `<span style="font-size:10px;color:var(--text-muted);margin-left:4px">(edited)</span>` : '';
+
+        return `
+      <div class="step-entry" id="se_${step.id}">
+        <div class="step-avatar" style="background:${sp.color}">${sp.initial}</div>
+        <div class="step-card">
+          <div class="step-header">
+            <span class="step-badge" style="color:${st.color};border-color:${st.color}">${st.icon} ${st.label}</span>
+            <div class="avatar-sm" style="background:${sp.color};width:18px;height:18px;font-size:8px">${sp.initial}</div>
+            <span class="step-by" style="font-size:11px;color:var(--text-muted);font-weight:600">${sp.name}</span>
+            <span class="step-time">${timeAgo(step.createdAt)}${editedNote}</span>
+            <div class="step-actions">
+              <button class="btn btn-sm btn-ghost" onclick="openEditStep('${idea.id}','${step.id}')">Edit</button>
+              <button class="btn btn-sm btn-ghost" style="color:#e53e3e" onclick="deleteStep('${idea.id}','${step.id}')">✕</button>
+            </div>
+          </div>
+          <div class="step-content">${esc(step.content)}</div>
+          ${ytEmbeds}
+          ${linkItems ? `<div class="step-links">${linkItems}</div>` : ''}
+        </div>
+      </div>`;
+      }).join('');
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // IDEA CRUD
+    // ════════════════════════════════════════════════════════════════
+    function openNewIdea() {
+      editingIdeaId = null;
+      document.getElementById('ideaModalTitle').textContent = 'New Idea';
+      document.getElementById('ideaTitleInput').value = '';
+      document.getElementById('ideaSummaryInput').value = '';
+      document.getElementById('ideaStatusInput').value = 'exploring';
+      openModal('ideaModal');
+      setTimeout(() => document.getElementById('ideaTitleInput').focus(), 180);
+    }
+
+    function openEditIdea(id) {
+      const idea = ideas.find(i => i.id === id);
+      if (!idea) return;
+      editingIdeaId = id;
+      document.getElementById('ideaModalTitle').textContent = 'Edit Idea';
+      document.getElementById('ideaTitleInput').value = idea.title;
+      document.getElementById('ideaSummaryInput').value = idea.summary || '';
+      document.getElementById('ideaStatusInput').value = idea.status || 'exploring';
+      openModal('ideaModal');
+    }
+
+    document.getElementById('saveIdeaBtn').addEventListener('click', () => {
+      const title = document.getElementById('ideaTitleInput').value.trim();
+      if (!title) { document.getElementById('ideaTitleInput').focus(); return; }
+      const summary = document.getElementById('ideaSummaryInput').value.trim();
+      const status = document.getElementById('ideaStatusInput').value;
+      const now = new Date().toISOString();
+
+      if (editingIdeaId) {
+        const idx = ideas.findIndex(i => i.id === editingIdeaId);
+        if (idx !== -1) ideas[idx] = { ...ideas[idx], title, summary, status, updatedAt: now };
+        commit(ideas[ideas.findIndex(i => i.id === editingIdeaId)]);
+        closeModal('ideaModal');
+        if (currentIdea === editingIdeaId) renderDetail();
+        else renderList();
+        toast('✓ Idea updated');
+      } else {
+        const idea = {
+          id: uid(), title, summary, status,
+          createdBy: activeProf || 'sid',
+          createdAt: now, updatedAt: now,
+          steps: [],
+        };
+        ideas.push(idea);
+        commit(idea);
+        closeModal('ideaModal');
+        openDetail(idea.id);
+        toast('✓ Idea created — add your first step below');
+      }
+    });
+
+    function changeStatus(id, status) {
+      const idx = ideas.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      ideas[idx].status = status;
+      ideas[idx].updatedAt = new Date().toISOString();
+      commit(ideas[idx]);
+      renderDetail();
+      renderList();
+      toast(`Status → ${STATUSES[status]?.label || status}`);
+    }
+
+    function confirmDeleteIdea(id) {
+      const idea = ideas.find(i => i.id === id);
+      if (!idea) return;
+      if (!confirm(`Delete "${idea.title}"? This removes all ${(idea.steps || []).length} steps too.`)) return;
+      ideas = ideas.filter(i => i.id !== id);
+      saveLocal();
+      dbDelete(id);
+      goList();
+      renderList();
+      toast('Idea deleted');
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // STEP CRUD
+    // ════════════════════════════════════════════════════════════════
+    function buildTypeGrid(active) {
+      return Object.entries(STEP_TYPES).map(([k, v]) =>
+        `<button class="type-btn${k === active ? ' active' : ''}" data-type="${k}"
+      onclick="setStepType('${k}',this)">${v.icon} ${v.label}</button>`
+      ).join('');
+    }
+
+    function setStepType(type, btn) {
+      stepTypeActive = type;
+      document.querySelectorAll('#typeGrid .type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // Update textarea placeholder
+      const ta = document.getElementById('stepContent');
+      ta.placeholder = STEP_TYPES[type]?.tip || 'What\'s on your mind?';
+    }
+
+    function openAddStep() {
+      editingStepId = null;
+      stepTypeActive = 'thought';
+      document.getElementById('stepModalTitle').textContent = 'Add Step';
+      document.getElementById('typeGrid').innerHTML = buildTypeGrid('thought');
+      document.getElementById('stepContent').value = '';
+      document.getElementById('stepContent').placeholder = STEP_TYPES.thought.tip;
+      stepLinkIdx = 0;
+      document.getElementById('stepLinksList').innerHTML = '';
+      openModal('stepModal');
+      setTimeout(() => document.getElementById('stepContent').focus(), 180);
+    }
+
+    function openEditStep(ideaId, stepId) {
+      const idea = ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+      const step = (idea.steps || []).find(s => s.id === stepId);
+      if (!step) return;
+
+      editingStepId = stepId;
+      stepTypeActive = step.type || 'thought';
+      document.getElementById('stepModalTitle').textContent = 'Edit Step';
+      document.getElementById('typeGrid').innerHTML = buildTypeGrid(stepTypeActive);
+      document.getElementById('stepContent').value = step.content || '';
+      document.getElementById('stepContent').placeholder = STEP_TYPES[stepTypeActive]?.tip || '';
+
+      stepLinkIdx = (step.links || []).length;
+      document.getElementById('stepLinksList').innerHTML = (step.links || []).map((l, i) => buildLinkRow(l, i)).join('');
+      openModal('stepModal');
+    }
+
+    document.getElementById('addStepLinkBtn').addEventListener('click', () => {
+      const list = document.getElementById('stepLinksList');
+      const i = stepLinkIdx++;
+      const div = document.createElement('div');
+      div.innerHTML = buildLinkRow({}, i);
+      list.appendChild(div.firstElementChild);
+    });
+
+    document.getElementById('saveStepBtn').addEventListener('click', () => {
+      const content = document.getElementById('stepContent').value.trim();
+      if (!content) { document.getElementById('stepContent').focus(); return; }
+      const links = collectLinks('stepLinksList');
+      const now = new Date().toISOString();
+      const idea = ideas.find(i => i.id === currentIdea);
+      if (!idea) return;
+
+      if (editingStepId) {
+        const idx = (idea.steps || []).findIndex(s => s.id === editingStepId);
+        if (idx !== -1) {
+          idea.steps[idx] = {
+            ...idea.steps[idx],
+            type: stepTypeActive, content, links, editedAt: now,
+          };
+        }
+        toast('✓ Step updated');
+      } else {
+        if (!idea.steps) idea.steps = [];
+        idea.steps.push({
+          id: uid(), type: stepTypeActive, content, links,
+          addedBy: activeProf || 'sid',
+          createdAt: now,
+        });
+        toast('✓ Step added');
+      }
+
+      idea.updatedAt = now;
+      commit(idea);
+      closeModal('stepModal');
+      renderDetail();
+      // scroll to bottom of timeline
+      setTimeout(() => {
+        const tl = document.getElementById('timeline');
+        if (tl) tl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    });
+
+    function deleteStep(ideaId, stepId) {
+      if (!confirm('Delete this step?')) return;
+      const idea = ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+      idea.steps = (idea.steps || []).filter(s => s.id !== stepId);
+      idea.updatedAt = new Date().toISOString();
+      commit(idea);
+      renderDetail();
+      toast('Step deleted');
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // LEADS — RENDERING
+    // ════════════════════════════════════════════════════════════════
+    function leadStatusBadgeHtml(status) {
+      const s = LEAD_STATUSES[status] || LEAD_STATUSES.not_contacted;
+      const bg = isDark() ? s.darkBg : s.bg;
+      return `<span class="status-badge" style="color:${s.color};border-color:${s.color};background:${bg}">${s.label}</span>`;
+    }
+
+    function companyName(companyId) {
+      if (!companyId) return '';
+      const c = companies.find(x => x.id === companyId);
+      return c ? c.name : '';
+    }
+
+    // Lead avatar: profile photo (dp) if we have one, else an initials circle.
+    function leadAvatarHtml(lead, size) {
+      const s = size || 38;
+      if (lead.photoUrl) {
+        return `<img src="${esc(lead.photoUrl)}" alt="" style="width:${s}px;height:${s}px;border-radius:50%;border:2px solid var(--border);object-fit:cover;flex-shrink:0" onerror="this.style.display='none'">`;
+      }
+      const initial = esc((lead.name || '?').trim().charAt(0).toUpperCase() || '?');
+      return `<div class="avatar-sm" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.4)}px;background:#9ca3af;flex-shrink:0">${initial}</div>`;
+    }
+
+    function renderCompanyFilters() {
+      const el = document.getElementById('companyFilters');
+      if (!el || !companies.length) { if (el) el.innerHTML = ''; return; }
+      const counts = {};
+      companies.forEach(c => { counts[c.status] = (counts[c.status] || 0) + 1; });
+      el.innerHTML =
+        `<button class="filter-pill${!filterCompanyStatus ? ' active' : ''}" onclick="setCompanyFilter('')">All (${companies.length})</button>` +
+        Object.entries(COMPANY_STATUSES).map(([k, v]) => {
+          const n = counts[k] || 0;
+          return n ? `<button class="filter-pill${filterCompanyStatus === k ? ' active' : ''}" onclick="setCompanyFilter('${k}')">${v.label} <span style="opacity:.6">${n}</span></button>` : '';
+        }).join('');
+    }
+
+    function renderLeadFilters() {
+      const el = document.getElementById('leadFilters');
+      if (!el || !leads.length) { if (el) el.innerHTML = ''; return; }
+      const counts = {};
+      leads.forEach(l => { counts[l.status] = (counts[l.status] || 0) + 1; });
+      const statusPills =
+        `<button class="filter-pill${!filterLeadStatus ? ' active' : ''}" onclick="setLeadFilter('status','')">All (${leads.length})</button>` +
+        Object.entries(LEAD_STATUSES).map(([k, v]) => {
+          const n = counts[k] || 0;
+          return n ? `<button class="filter-pill${filterLeadStatus === k ? ' active' : ''}" onclick="setLeadFilter('status','${k}')">${v.label} <span style="opacity:.6">${n}</span></button>` : '';
+        }).join('');
+      const companySelect = companies.length
+        ? `<select class="filter-company-select" onchange="setLeadFilter('company',this.value)">
+            <option value="">🏢 All companies</option>
+            ${companies.map(c => `<option value="${c.id}"${filterLeadCompany === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}
+           </select>`
+        : '';
+      el.innerHTML = statusPills + companySelect;
+    }
+
+    function setCompanyFilter(status) {
+      filterCompanyStatus = status;
+      renderCompanyFilters();
+      renderCompanies();
+    }
+
+    function setLeadFilter(type, value) {
+      if (type === 'status') filterLeadStatus = value;
+      else if (type === 'company') filterLeadCompany = value;
+      renderLeadFilters();
+      renderLeads();
+    }
+
+    function renderCompanies() {
+      const grid = document.getElementById('companiesGrid');
+      if (!grid) return;
+      renderCompanyFilters();
+      const list = filterCompanyStatus
+        ? [...companies].reverse().filter(c => c.status === filterCompanyStatus)
+        : [...companies].reverse();
+      if (!companies.length) {
+        grid.innerHTML = `<div style="padding:24px 0;text-align:center;color:var(--text-muted);font-size:13px">No companies yet.<br><button class="btn btn-sm" style="margin-top:10px" onclick="openNewCompany()">+ Add Company</button></div>`;
+        return;
+      }
+      if (!list.length) {
+        grid.innerHTML = `<div style="padding:16px 0;text-align:center;color:var(--text-muted);font-size:13px">No companies match this filter.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(co => {
+        const s = COMPANY_STATUSES[co.status] || COMPANY_STATUSES.prospect;
+        const bg = isDark() ? s.darkBg : s.bg;
+        const peopleCount = leads.filter(l => l.companyId === co.id).length;
+        let webHost = '';
+        if (co.website) { try { webHost = new URL(co.website).hostname.replace(/^www\./, ''); } catch { webHost = co.website; } }
+        return `
+          <div class="lead-card" onclick="openCompanyDetail('${co.id}')">
+            <div class="card-top">
+              <div class="lead-name">🏢 ${esc(co.name)}</div>
+              <span class="status-badge" style="color:${s.color};border-color:${s.color};background:${bg};flex-shrink:0">${s.label}</span>
+            </div>
+            <div class="lead-contact">
+              ${webHost ? `<div class="lead-contact-row">🌐 ${esc(webHost)}</div>` : ''}
+              ${co.linkedinUrl ? `<div class="lead-contact-row">💼 LinkedIn</div>` : ''}
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left" style="color:var(--text-muted)">
+                ${peopleCount} ${peopleCount === 1 ? 'person' : 'people'}
+              </div>
+              <div class="card-footer-right"><span>${fmtDate(co.createdAt)}</span></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLeads() {
+      const grid = document.getElementById('leadsGrid');
+      if (!grid) return;
+      renderLeadFilters();
+      const list = [...leads].reverse().filter(l =>
+        (!filterLeadStatus || l.status === filterLeadStatus) &&
+        (!filterLeadCompany || l.companyId === filterLeadCompany)
+      );
+      if (!leads.length) {
+        grid.innerHTML = `<div style="padding:24px 0;text-align:center;color:var(--text-muted);font-size:13px">No people yet.<br><button class="btn btn-sm" style="margin-top:10px" onclick="openNewLead()">+ Add Person</button></div>`;
+        return;
+      }
+      if (!list.length) {
+        grid.innerHTML = `<div style="padding:16px 0;text-align:center;color:var(--text-muted);font-size:13px">No people match the current filter.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(lead => {
+        const p = PROFILES[lead.createdBy] || PROFILES.sid;
+        const drafts = lead.drafts || [];
+        const hasFinal = drafts.some(d => d.tag === 'final');
+        const lastDraft = drafts.length ? drafts[drafts.length - 1] : null;
+        const s = LEAD_STATUSES[lead.status] || LEAD_STATUSES.not_contacted;
+        const bg = isDark() ? s.darkBg : s.bg;
+        const coName = companyName(lead.companyId);
+        return `
+          <div class="lead-card" onclick="openLeadDetail('${lead.id}')">
+            <div class="card-top">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+                ${leadAvatarHtml(lead, 38)}
+                <div style="min-width:0">
+                  <div class="lead-name">${esc(lead.name)}</div>
+                  ${lead.role ? `<div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lead.role)}</div>` : ''}
+                </div>
+              </div>
+              <span class="status-badge" style="color:${s.color};border-color:${s.color};background:${bg};flex-shrink:0">${s.label}</span>
+            </div>
+            <div class="lead-contact">
+              ${lead.email ? `<div class="lead-contact-row">✉️ ${esc(lead.email)}</div>` : ''}
+              ${lead.phone ? `<div class="lead-contact-row">📞 ${esc(lead.phone)}</div>` : ''}
+              ${lead.linkedinUrl ? `<div class="lead-contact-row">💼 LinkedIn</div>` : ''}
+              ${coName ? `<div class="lead-contact-row">🏢 ${esc(coName)}</div>` : ''}
+            </div>
+            ${hasFinal ? `<div class="card-summary" style="color:#16a34a;font-weight:600;font-size:12px">✅ Final draft ready</div>` : ''}
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <div class="avatar-sm" style="background:${p.color}">${p.initial}</div>
+                <span>${p.name}</span>
+              </div>
+              <div class="card-footer-right">
+                <span>${drafts.length} draft${drafts.length !== 1 ? 's' : ''}</span>
+                ${lastDraft ? `· <span>${timeAgo(lastDraft.createdAt)}</span>` : `· <span>${fmtDate(lead.createdAt)}</span>`}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLeadDetail() {
+      const lead = leads.find(l => l.id === currentLead);
+      if (!lead) { goLeads(); return; }
+      const p = PROFILES[lead.createdBy] || PROFILES.sid;
+      const drafts = lead.drafts || [];
+      const statusOpts = Object.entries(LEAD_STATUSES).map(([k, v]) =>
+        `<option value="${k}"${lead.status === k ? ' selected' : ''}>${v.label}</option>`
+      ).join('');
+
+      const coName = companyName(lead.companyId);
+      document.getElementById('leadHero').innerHTML = `
+        <div class="lead-hero-top">
+          ${leadStatusBadgeHtml(lead.status)}
+          <div class="hero-actions">
+            <select class="status-select" onchange="changeLeadStatus('${lead.id}',this.value)">${statusOpts}</select>
+            <button class="btn btn-sm" onclick="openEditLead('${lead.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="confirmDeleteLead('${lead.id}')">Delete</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">
+          ${leadAvatarHtml(lead, 56)}
+          <div style="min-width:0">
+            <div class="lead-name-text" style="margin-bottom:2px">${esc(lead.name)}</div>
+            ${lead.role ? `<div style="font-size:14px;color:var(--text-muted);line-height:1.4">${esc(lead.role)}</div>` : ''}
+          </div>
+        </div>
+        ${coName ? `<div style="margin-bottom:8px"><span class="company-badge">🏢 ${esc(coName)}</span></div>` : ''}
+        <div class="lead-contact-info">
+          ${lead.email ? `<div class="lead-info-row">✉️ <a href="mailto:${esc(lead.email)}">${esc(lead.email)}</a><button class="copy-btn" data-copy="${esc(lead.email)}" onclick="copyText(this.dataset.copy,'✓ Email copied')">copy</button></div>` : ''}
+          ${lead.phone ? `<div class="lead-info-row">📞 <a href="tel:${esc(lead.phone)}">${esc(lead.phone)}</a><button class="copy-btn" data-copy="${esc(lead.phone)}" onclick="copyText(this.dataset.copy,'✓ Phone copied')">copy</button></div>` : ''}
+          ${lead.linkedinUrl ? `<div class="lead-info-row">💼 <a href="${esc(lead.linkedinUrl)}" target="_blank" rel="noopener noreferrer">View LinkedIn ↗</a><button class="copy-btn" data-copy="${esc(lead.linkedinUrl)}" onclick="copyText(this.dataset.copy,'✓ URL copied')">copy</button></div>` : ''}
+          ${lead.notes ? `<div class="lead-info-row" style="margin-top:4px">📋 ${esc(lead.notes)}</div>` : ''}
+        </div>
+        <div class="idea-meta-row">
+          <div class="avatar-sm" style="background:${p.color}">${p.initial}</div>
+          <span>added by <strong>${p.name}</strong></span>
+          <span>·</span>
+          <span>${fmtDate(lead.createdAt)}</span>
+        </div>`;
+
+      document.getElementById('draftCountTag').textContent =
+        `${drafts.length} draft${drafts.length !== 1 ? 's' : ''}`;
+
+      renderDraftTimeline(lead);
+      renderUpdates(lead);
+    }
+
+    function renderDraftTimeline(lead) {
+      const drafts = lead.drafts || [];
+      const tl = document.getElementById('draftTimeline');
+      const empty = document.getElementById('draftTimelineEmpty');
+      if (!drafts.length) {
+        tl.innerHTML = ''; tl.style.display = 'none'; empty.style.display = '';
+        return;
+      }
+      tl.style.display = ''; empty.style.display = 'none';
+
+      // newest draft on top
+      const ordered = drafts.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      tl.innerHTML = ordered.map(draft => {
+        const dp = PROFILES[draft.addedBy] || PROFILES.sid;
+        const dt = DRAFT_TAGS[draft.tag] || DRAFT_TAGS.draft;
+        const isFinal = draft.tag === 'final';
+        const editedNote = draft.editedAt
+          ? `<span style="font-size:10px;color:var(--text-muted);margin-left:4px">(edited)</span>` : '';
+        return `
+          <div class="step-entry" id="dr_${draft.id}">
+            <div class="step-avatar" style="background:${dp.color}">${dp.initial}</div>
+            <div class="step-card${isFinal ? ' is-final' : ''}">
+              <div class="step-header">
+                <span class="step-badge" style="color:${dt.color};border-color:${dt.color}">${dt.icon} ${dt.label}</span>
+                <div class="avatar-sm" style="background:${dp.color};width:18px;height:18px;font-size:8px">${dp.initial}</div>
+                <span class="step-by" style="font-size:11px;color:var(--text-muted);font-weight:600">${dp.name}</span>
+                <span class="step-time">${timeAgo(draft.createdAt)}${editedNote}</span>
+                <div class="step-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="copyDraftText('${draft.id}','${lead.id}')">Copy</button>
+                  <button class="btn btn-sm btn-ghost" onclick="openEditDraft('${lead.id}','${draft.id}')">Edit</button>
+                  <button class="btn btn-sm btn-ghost" style="color:#e53e3e" onclick="deleteDraft('${lead.id}','${draft.id}')">✕</button>
+                </div>
+              </div>
+              <div class="step-content">${esc(draft.message)}</div>
+              ${isFinal ? `<div style="margin-top:10px;padding:6px 10px;background:#f0fdf4;border-radius:4px;font-size:12px;color:#16a34a;font-weight:700;border:1px solid #86efac">✅ Final version — approved &amp; ready to send</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text).then(() => toast(msg || '✓ Copied'));
+    }
+
+    function copyField(id, msg) {
+      const v = (document.getElementById(id)?.value || '').trim();
+      if (!v) { toast('Nothing to copy'); return; }
+      copyText(v, msg);
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // LEAD UPDATES (inline, collapsible, newest-first)
+    // ════════════════════════════════════════════════════════════════
+    const openUpdateIds = new Set();   // which update tabs are expanded
+
+    function toggleUpdateForm() {
+      const f = document.getElementById('updateForm');
+      const show = f.style.display === 'none';
+      f.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('updateInput').value = '';
+        setTimeout(() => document.getElementById('updateInput').focus(), 50);
+      }
+    }
+
+    function cancelUpdateForm() {
+      document.getElementById('updateForm').style.display = 'none';
+      document.getElementById('updateInput').value = '';
+    }
+
+    function saveUpdate() {
+      const lead = leads.find(l => l.id === currentLead);
+      if (!lead) return;
+      const text = document.getElementById('updateInput').value.trim();
+      if (!text) { document.getElementById('updateInput').focus(); return; }
+      const now = new Date().toISOString();
+      const update = { id: uid(), text, addedBy: activeProf || 'sid', createdAt: now };
+      lead.updates = lead.updates || [];
+      lead.updates.push(update);
+      lead.updatedAt = now;
+      openUpdateIds.add(update.id);   // expand the one just added
+      commitLead(lead);
+      document.getElementById('updateInput').value = '';
+      document.getElementById('updateForm').style.display = 'none';
+      renderLeadDetail();
+      renderLeads();
+      toast('✓ Update added');
+    }
+
+    function toggleUpdate(id) {
+      if (openUpdateIds.has(id)) openUpdateIds.delete(id);
+      else openUpdateIds.add(id);
+      const el = document.getElementById('upd-' + id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function copyUpdate(id) {
+      const lead = leads.find(l => l.id === currentLead);
+      const u = (lead?.updates || []).find(x => x.id === id);
+      if (u) copyText(u.text, '✓ Update copied');
+    }
+
+    function deleteUpdate(id) {
+      const lead = leads.find(l => l.id === currentLead);
+      if (!lead) return;
+      lead.updates = (lead.updates || []).filter(u => u.id !== id);
+      lead.updatedAt = new Date().toISOString();
+      openUpdateIds.delete(id);
+      commitLead(lead);
+      renderLeadDetail();
+      renderLeads();
+      toast('🗑 Update deleted');
+    }
+
+    function renderUpdates(lead) {
+      // chronological order → number them, then show newest first
+      const updates = (lead.updates || []).slice()
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      const tag = document.getElementById('updateCountTag');
+      if (tag) tag.textContent = `${updates.length} update${updates.length !== 1 ? 's' : ''}`;
+
+      const list = document.getElementById('updatesList');
+      const empty = document.getElementById('updatesEmpty');
+      if (!updates.length) {
+        list.innerHTML = ''; list.style.display = 'none';
+        empty.style.display = '';
+        return;
+      }
+      list.style.display = ''; empty.style.display = 'none';
+
+      const numbered = updates.map((u, i) => ({ ...u, num: i + 1 })).reverse();
+      list.innerHTML = numbered.map(u => {
+        const up = PROFILES[u.addedBy] || PROFILES.sid;
+        const firstLine = (u.text || '').split('\n')[0];
+        const isOpen = openUpdateIds.has(u.id);
+        return `
+          <div class="update-item${isOpen ? ' open' : ''}" id="upd-${u.id}">
+            <div class="update-head" onclick="toggleUpdate('${u.id}')">
+              <span class="update-num">Update ${u.num}</span>
+              <span class="update-date">${fmtDate(u.createdAt)}</span>
+              <span class="update-preview">${esc(firstLine)}</span>
+              <span class="update-caret">▶</span>
+            </div>
+            <div class="update-body">
+              <div class="update-text">${esc(u.text)}</div>
+              <div class="update-body-foot">
+                <div class="avatar-sm" style="width:16px;height:16px;font-size:7px;background:${up.color}">${up.initial}</div>
+                <span>${up.name} · ${timeAgo(u.createdAt)}</span>
+                <button class="copy-btn" style="margin-left:auto" onclick="event.stopPropagation();copyUpdate('${u.id}')">copy</button>
+                <button class="copy-btn" onclick="event.stopPropagation();deleteUpdate('${u.id}')">delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCompanyDetail() {
+      const co = companies.find(c => c.id === currentCompany);
+      if (!co) { goLeads(); return; }
+      const linked = leads.filter(l => l.companyId === co.id);
+      const s = COMPANY_STATUSES[co.status] || COMPANY_STATUSES.prospect;
+      const bg = isDark() ? s.darkBg : s.bg;
+      const statusOpts = Object.entries(COMPANY_STATUSES).map(([k, v]) =>
+        `<option value="${k}"${co.status === k ? ' selected' : ''}>${v.label}</option>`
+      ).join('');
+      let webHost = '';
+      if (co.website) { try { webHost = new URL(co.website).hostname.replace(/^www\./, ''); } catch { webHost = co.website; } }
+
+      document.getElementById('companyHero').innerHTML = `
+        <div class="lead-hero-top">
+          <span class="status-badge" style="color:${s.color};border-color:${s.color};background:${bg}">${s.label}</span>
+          <div class="hero-actions">
+            <select class="status-select" onchange="changeCompanyStatus('${co.id}',this.value)">${statusOpts}</select>
+            <button class="btn btn-sm" onclick="openEditCompany('${co.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="confirmDeleteCompany('${co.id}')">Delete</button>
+          </div>
+        </div>
+        <div class="lead-name-text">🏢 ${esc(co.name)}</div>
+        <div class="lead-contact-info">
+          ${co.website ? `<div class="lead-info-row">🌐 <a href="${esc(co.website)}" target="_blank" rel="noopener noreferrer">${esc(webHost || co.website)} ↗</a><button class="copy-btn" data-copy="${esc(co.website)}" onclick="copyText(this.dataset.copy,'✓ URL copied')">copy</button></div>` : ''}
+          ${co.linkedinUrl ? `<div class="lead-info-row">💼 <a href="${esc(co.linkedinUrl)}" target="_blank" rel="noopener noreferrer">View LinkedIn ↗</a><button class="copy-btn" data-copy="${esc(co.linkedinUrl)}" onclick="copyText(this.dataset.copy,'✓ URL copied')">copy</button></div>` : ''}
+          ${co.notes ? `<div class="lead-info-row" style="margin-top:4px">📋 ${esc(co.notes)}</div>` : ''}
+        </div>
+        <div class="idea-meta-row"><span>${fmtDate(co.createdAt)}</span></div>`;
+
+      document.getElementById('companyPeopleCount').textContent =
+        `${linked.length} ${linked.length === 1 ? 'person' : 'people'}`;
+
+      const list = document.getElementById('companyPeopleList');
+      const empty = document.getElementById('companyPeopleEmpty');
+      if (!linked.length) {
+        list.innerHTML = ''; empty.style.display = '';
+      } else {
+        empty.style.display = 'none';
+        list.innerHTML = linked.map(lead => {
+          const ls = LEAD_STATUSES[lead.status] || LEAD_STATUSES.not_contacted;
+          const lbg = isDark() ? ls.darkBg : ls.bg;
+          const drafts = lead.drafts || [];
+          return `
+            <div class="company-person-card" onclick="openLeadDetail('${lead.id}')">
+              <div class="avatar-sm" style="background:${(PROFILES[lead.createdBy] || PROFILES.sid).color}">${(PROFILES[lead.createdBy] || PROFILES.sid).initial}</div>
+              <div class="company-person-info">
+                <div class="company-person-name">${esc(lead.name)}</div>
+                <div class="company-person-meta">${lead.email ? esc(lead.email) : ''}${lead.email && drafts.length ? ' · ' : ''}${drafts.length ? `${drafts.length} draft${drafts.length !== 1 ? 's' : ''}` : ''}</div>
+              </div>
+              <span class="status-badge" style="color:${ls.color};border-color:${ls.color};background:${lbg}">${ls.label}</span>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // LEADS CRUD
+    // ════════════════════════════════════════════════════════════════
+    function populateCompanySelect(selectedId) {
+      const sel = document.getElementById('leadCompanyInput');
+      sel.innerHTML = '<option value="">— No company —</option>' +
+        companies.map(c => `<option value="${c.id}"${c.id === selectedId ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+    }
+
+    function resetPhotoPreview() {
+      document.getElementById('leadPhotoUrl').value = '';
+      const prev = document.getElementById('leadPhotoPreview');
+      prev.src = ''; prev.style.display = 'none';
+      const st = document.getElementById('fetchLiStatus');
+      st.textContent = ''; st.style.color = 'var(--text-muted)';
+    }
+
+    async function fetchFromLinkedIn() {
+      const url = document.getElementById('leadLinkedinInput').value.trim();
+      const statusEl = document.getElementById('fetchLiStatus');
+      const btn = document.getElementById('fetchLiBtn');
+      if (!/linkedin\.com\/in\//i.test(url)) {
+        statusEl.style.color = '#e53e3e';
+        statusEl.textContent = 'Paste a LinkedIn profile URL first (…/in/…)';
+        return;
+      }
+      const oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Fetching…';
+      statusEl.style.color = 'var(--text-muted)';
+      statusEl.textContent = 'Opening the profile… a browser window may pop up.';
+      try {
+        const res = await fetch(PROFILE_API_URL + '/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+
+        const nameEl = document.getElementById('leadNameInput');
+        if (data.name && !nameEl.value.trim()) nameEl.value = data.name;
+        if (data.role) document.getElementById('leadRoleInput').value = data.role;
+
+        if (data.photo) {
+          document.getElementById('leadPhotoUrl').value = data.photo;
+          const prev = document.getElementById('leadPhotoPreview');
+          prev.src = data.photo;
+          prev.style.display = 'inline-block';
+        }
+
+        let companyNote = '';
+        if (data.company) {
+          const match = companies.find(c => c.name.trim().toLowerCase() === data.company.trim().toLowerCase());
+          if (match) document.getElementById('leadCompanyInput').value = match.id;
+          else companyNote = ` · company "${data.company}" isn't in your list`;
+        }
+
+        const bits = [];
+        if (data.name) bits.push('name');
+        if (data.role) bits.push('role');
+        if (data.photo) bits.push('photo');
+        statusEl.style.color = '#16a34a';
+        statusEl.textContent = `✓ Fetched ${bits.join(' · ') || 'profile'}${companyNote}`;
+      } catch (e) {
+        statusEl.style.color = '#e53e3e';
+        const msg = (e && e.message) || 'failed';
+        if (/Failed to fetch|NetworkError|load failed/i.test(msg)) {
+          statusEl.textContent = '✗ Can\'t reach the fetch service — run "python profile_api.py" and keep it open.';
+        } else {
+          statusEl.textContent = '✗ ' + msg;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    }
+
+    function openNewLead(presetCompanyId) {
+      editingLeadId = null;
+      document.getElementById('leadModalTitle').textContent = 'New Person';
+      document.getElementById('leadNameInput').value = '';
+      document.getElementById('leadRoleInput').value = '';
+      document.getElementById('leadEmailInput').value = '';
+      document.getElementById('leadPhoneInput').value = '';
+      document.getElementById('leadLinkedinInput').value = '';
+      document.getElementById('leadNotesInput').value = '';
+      document.getElementById('leadStatusInput').value = 'not_contacted';
+      resetPhotoPreview();
+      populateCompanySelect(presetCompanyId || '');
+      openModal('leadModal');
+      setTimeout(() => document.getElementById('leadNameInput').focus(), 180);
+    }
+
+    function openNewLeadForCompany() {
+      openNewLead(currentCompany);
+    }
+
+    function openEditLead(id) {
+      const lead = leads.find(l => l.id === id);
+      if (!lead) return;
+      editingLeadId = id;
+      document.getElementById('leadModalTitle').textContent = 'Edit Person';
+      document.getElementById('leadNameInput').value = lead.name;
+      document.getElementById('leadRoleInput').value = lead.role || '';
+      document.getElementById('leadEmailInput').value = lead.email || '';
+      document.getElementById('leadPhoneInput').value = lead.phone || '';
+      document.getElementById('leadLinkedinInput').value = lead.linkedinUrl || '';
+      document.getElementById('leadNotesInput').value = lead.notes || '';
+      document.getElementById('leadStatusInput').value = lead.status || 'not_contacted';
+      resetPhotoPreview();
+      if (lead.photoUrl) {
+        document.getElementById('leadPhotoUrl').value = lead.photoUrl;
+        const prev = document.getElementById('leadPhotoPreview');
+        prev.src = lead.photoUrl;
+        prev.style.display = 'inline-block';
+      }
+      populateCompanySelect(lead.companyId || '');
+      openModal('leadModal');
+    }
+
+    document.getElementById('saveLeadBtn').addEventListener('click', () => {
+      const name = document.getElementById('leadNameInput').value.trim();
+      if (!name) { document.getElementById('leadNameInput').focus(); return; }
+      const role = document.getElementById('leadRoleInput').value.trim();
+      const email = document.getElementById('leadEmailInput').value.trim();
+      const phone = document.getElementById('leadPhoneInput').value.trim();
+      const linkedinUrl = document.getElementById('leadLinkedinInput').value.trim();
+      const notes = document.getElementById('leadNotesInput').value.trim();
+      const status = document.getElementById('leadStatusInput').value;
+      const companyId = document.getElementById('leadCompanyInput').value;
+      const photoUrl = document.getElementById('leadPhotoUrl').value.trim();
+      const now = new Date().toISOString();
+
+      if (editingLeadId) {
+        const idx = leads.findIndex(l => l.id === editingLeadId);
+        if (idx !== -1) leads[idx] = { ...leads[idx], name, role, email, phone, linkedinUrl, notes, status, companyId, photoUrl, updatedAt: now };
+        commitLead(leads[leads.findIndex(l => l.id === editingLeadId)]);
+        closeModal('leadModal');
+        if (currentLead === editingLeadId) renderLeadDetail(); else renderLeads();
+        renderCompanies();
+        toast('✓ Person updated');
+      } else {
+        const lead = {
+          id: uid(), name, role, email, phone, linkedinUrl, notes, status, companyId, photoUrl,
+          createdBy: activeProf || 'sid',
+          createdAt: now, updatedAt: now, drafts: [], updates: [],
+        };
+        leads.push(lead);
+        commitLead(lead);
+        closeModal('leadModal');
+        openLeadDetail(lead.id);
+        toast('✓ Person added — write the first draft below');
+      }
+    });
+
+    function changeLeadStatus(id, status) {
+      const idx = leads.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      leads[idx].status = status;
+      leads[idx].updatedAt = new Date().toISOString();
+      commitLead(leads[idx]);
+      renderLeadDetail();
+      renderLeads();
+      toast(`Status → ${LEAD_STATUSES[status]?.label || status}`);
+    }
+
+    function confirmDeleteLead(id) {
+      const lead = leads.find(l => l.id === id);
+      if (!lead) return;
+      if (!confirm(`Delete "${lead.name}"? This removes all ${(lead.drafts || []).length} drafts too.`)) return;
+      leads = leads.filter(l => l.id !== id);
+      saveLeadsLocal();
+      dbDeleteLead(id);
+      goLeads();
+      renderLeads();
+      toast('Lead deleted');
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // COMPANY CRUD
+    // ════════════════════════════════════════════════════════════════
+    function openNewCompany() {
+      editingCompanyId = null;
+      document.getElementById('companyModalTitle').textContent = 'New Company';
+      document.getElementById('companyNameInput').value = '';
+      document.getElementById('companyWebsiteInput').value = '';
+      document.getElementById('companyLinkedinInput').value = '';
+      document.getElementById('companyNotesInput').value = '';
+      document.getElementById('companyStatusInput').value = 'prospect';
+      openModal('companyModal');
+      setTimeout(() => document.getElementById('companyNameInput').focus(), 180);
+    }
+
+    function openEditCompany(id) {
+      const co = companies.find(c => c.id === id);
+      if (!co) return;
+      editingCompanyId = id;
+      document.getElementById('companyModalTitle').textContent = 'Edit Company';
+      document.getElementById('companyNameInput').value = co.name;
+      document.getElementById('companyWebsiteInput').value = co.website || '';
+      document.getElementById('companyLinkedinInput').value = co.linkedinUrl || '';
+      document.getElementById('companyNotesInput').value = co.notes || '';
+      document.getElementById('companyStatusInput').value = co.status || 'prospect';
+      openModal('companyModal');
+    }
+
+    document.getElementById('saveCompanyBtn').addEventListener('click', () => {
+      const name = document.getElementById('companyNameInput').value.trim();
+      if (!name) { document.getElementById('companyNameInput').focus(); return; }
+      const website = document.getElementById('companyWebsiteInput').value.trim();
+      const linkedinUrl = document.getElementById('companyLinkedinInput').value.trim();
+      const notes = document.getElementById('companyNotesInput').value.trim();
+      const status = document.getElementById('companyStatusInput').value;
+      const now = new Date().toISOString();
+
+      if (editingCompanyId) {
+        const idx = companies.findIndex(c => c.id === editingCompanyId);
+        if (idx !== -1) companies[idx] = { ...companies[idx], name, website, linkedinUrl, notes, status, updatedAt: now };
+        commitCompany(companies[companies.findIndex(c => c.id === editingCompanyId)]);
+        closeModal('companyModal');
+        if (currentCompany === editingCompanyId) renderCompanyDetail(); else renderCompanies();
+        toast('✓ Company updated');
+      } else {
+        const co = {
+          id: uid(), name, website, linkedinUrl, notes, status,
+          createdBy: activeProf || 'sid', createdAt: now, updatedAt: now,
+        };
+        companies.push(co);
+        commitCompany(co);
+        closeModal('companyModal');
+        openCompanyDetail(co.id);
+        toast('✓ Company added');
+      }
+    });
+
+    function changeCompanyStatus(id, status) {
+      const idx = companies.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      companies[idx].status = status;
+      companies[idx].updatedAt = new Date().toISOString();
+      commitCompany(companies[idx]);
+      renderCompanyDetail();
+      renderCompanies();
+      toast(`Status → ${COMPANY_STATUSES[status]?.label || status}`);
+    }
+
+    function confirmDeleteCompany(id) {
+      const co = companies.find(c => c.id === id);
+      if (!co) return;
+      const peopleCount = leads.filter(l => l.companyId === id).length;
+      if (!confirm(`Delete "${co.name}"? ${peopleCount > 0 ? `${peopleCount} linked ${peopleCount === 1 ? 'person' : 'people'} will be unlinked.` : ''}`)) return;
+      leads.filter(l => l.companyId === id).forEach(l => {
+        l.companyId = ''; commitLead(l);
+      });
+      companies = companies.filter(c => c.id !== id);
+      saveCompaniesLocal();
+      dbDeleteCompany(id);
+      goLeads();
+      renderCompanies();
+      renderLeads();
+      toast('Company deleted');
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // DRAFT CRUD
+    // ════════════════════════════════════════════════════════════════
+    function buildDraftTagGrid(active) {
+      return Object.entries(DRAFT_TAGS).map(([k, v]) =>
+        `<button class="draft-tag-btn${k === active ? ' active' : ''}" data-tag="${k}"
+          onclick="setDraftTag('${k}',this)">${v.icon} ${v.label}</button>`
+      ).join('');
+    }
+
+    function setDraftTag(tag, btn) {
+      draftTagActive = tag;
+      document.querySelectorAll('#draftTagGrid .draft-tag-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('draftMessage').placeholder = DRAFT_TAGS[tag]?.tip || 'Write your message…';
+    }
+
+    function openAddDraft() {
+      editingDraftId = null;
+      draftTagActive = 'draft';
+      document.getElementById('draftModalTitle').textContent = 'Add Draft';
+      document.getElementById('draftTagGrid').innerHTML = buildDraftTagGrid('draft');
+      document.getElementById('draftMessage').value = '';
+      document.getElementById('draftMessage').placeholder = DRAFT_TAGS.draft.tip;
+      openModal('draftModal');
+      setTimeout(() => document.getElementById('draftMessage').focus(), 180);
+    }
+
+    function openEditDraft(leadId, draftId) {
+      const lead = leads.find(l => l.id === leadId);
+      if (!lead) return;
+      const draft = (lead.drafts || []).find(d => d.id === draftId);
+      if (!draft) return;
+      editingDraftId = draftId;
+      draftTagActive = draft.tag || 'draft';
+      document.getElementById('draftModalTitle').textContent = 'Edit Draft';
+      document.getElementById('draftTagGrid').innerHTML = buildDraftTagGrid(draftTagActive);
+      document.getElementById('draftMessage').value = draft.message || '';
+      document.getElementById('draftMessage').placeholder = DRAFT_TAGS[draftTagActive]?.tip || '';
+      openModal('draftModal');
+    }
+
+    document.getElementById('saveDraftBtn').addEventListener('click', () => {
+      const message = document.getElementById('draftMessage').value.trim();
+      if (!message) { document.getElementById('draftMessage').focus(); return; }
+      const now = new Date().toISOString();
+      const lead = leads.find(l => l.id === currentLead);
+      if (!lead) return;
+
+      if (editingDraftId) {
+        const idx = (lead.drafts || []).findIndex(d => d.id === editingDraftId);
+        if (idx !== -1) {
+          lead.drafts[idx] = { ...lead.drafts[idx], tag: draftTagActive, message, editedAt: now };
+        }
+        toast('✓ Draft updated');
+      } else {
+        if (!lead.drafts) lead.drafts = [];
+        lead.drafts.push({
+          id: uid(), tag: draftTagActive, message,
+          addedBy: activeProf || 'sid', createdAt: now,
+        });
+        toast('✓ Draft added');
+      }
+
+      lead.updatedAt = now;
+      commitLead(lead);
+      closeModal('draftModal');
+      renderLeadDetail();
+      setTimeout(() => {
+        const tl = document.getElementById('draftTimeline');
+        if (tl) tl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    });
+
+    function deleteDraft(leadId, draftId) {
+      if (!confirm('Delete this draft?')) return;
+      const lead = leads.find(l => l.id === leadId);
+      if (!lead) return;
+      lead.drafts = (lead.drafts || []).filter(d => d.id !== draftId);
+      lead.updatedAt = new Date().toISOString();
+      commitLead(lead);
+      renderLeadDetail();
+      toast('Draft deleted');
+    }
+
+    function copyDraftText(draftId, leadId) {
+      const lead = leads.find(l => l.id === leadId);
+      if (!lead) return;
+      const draft = (lead.drafts || []).find(d => d.id === draftId);
+      if (!draft) return;
+      navigator.clipboard.writeText(draft.message).then(() => toast('✓ Copied to clipboard'));
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // MODALS
+    // ════════════════════════════════════════════════════════════════
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (!document.querySelector('.modal-overlay.open')) document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      ['ideaModal', 'stepModal', 'leadModal', 'draftModal', 'companyModal'].forEach(closeModal);
+      closeSettings();
+    });
+
+    // Ctrl+S to save in modals
+    document.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.key !== 's') return;
+      if (document.getElementById('ideaModal').classList.contains('open')) {
+        e.preventDefault(); document.getElementById('saveIdeaBtn').click();
+      }
+      if (document.getElementById('stepModal').classList.contains('open')) {
+        e.preventDefault(); document.getElementById('saveStepBtn').click();
+      }
+      if (document.getElementById('leadModal').classList.contains('open')) {
+        e.preventDefault(); document.getElementById('saveLeadBtn').click();
+      }
+      if (document.getElementById('draftModal').classList.contains('open')) {
+        e.preventDefault(); document.getElementById('saveDraftBtn').click();
+      }
+      if (document.getElementById('companyModal').classList.contains('open')) {
+        e.preventDefault(); document.getElementById('saveCompanyBtn').click();
+      }
+    });
+
+    // ════════════════════════════════════════════════════════════════
+    // SETTINGS
+    // ════════════════════════════════════════════════════════════════
+    function openSettings() {
+      document.getElementById('settingsPanel').classList.add('open');
+      document.getElementById('settingsBg').classList.add('open');
+      setSyncBadge(!!db);
+    }
+    function closeSettings() {
+      document.getElementById('settingsPanel').classList.remove('open');
+      document.getElementById('settingsBg').classList.remove('open');
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
+    document.getElementById('settingsBg').addEventListener('click', closeSettings);
+
+    // ════════════════════════════════════════════════════════════════
+    // EXPORT / IMPORT
+    // ════════════════════════════════════════════════════════════════
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ ideas, leads, companies }, null, 2)], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(blob),
+        download: `trackmydea-${new Date().toISOString().slice(0, 10)}.json`,
+      });
+      a.click();
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (!Array.isArray(d.ideas)) throw new Error('invalid');
+          const leadsCount = (d.leads || []).length;
+          if (!confirm(`Import ${d.ideas.length} ideas and ${leadsCount} leads? This replaces all current data.`)) return;
+          ideas = d.ideas;
+          leads = d.leads || [];
+          companies = d.companies || [];
+          saveLocal(); saveLeadsLocal(); saveCompaniesLocal();
+          dbUpsertAll();
+          renderList(); goList();
+          toast(`✓ Imported ${ideas.length} ideas, ${leads.length} people, ${companies.length} companies`);
+        } catch { alert('Invalid file. Expected a TrackMyDea export.'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // ════════════════════════════════════════════════════════════════
+    // THEME
+    // ════════════════════════════════════════════════════════════════
+    const themeBtn = document.getElementById('themeToggle');
+    function setTheme(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      themeBtn.textContent = dark ? '☀️' : '🌙';
+      localStorage.setItem('tmd_theme', dark ? 'dark' : 'light');
+    }
+    themeBtn.addEventListener('click', () => setTheme(!isDark()));
+
+    // ════════════════════════════════════════════════════════════════
+    // INIT
+    // ════════════════════════════════════════════════════════════════
+    document.getElementById('newIdeaBtn').addEventListener('click', openNewIdea);
+    document.getElementById('newLeadBtn').addEventListener('click', openNewLead);
+
+    setTheme(localStorage.getItem('tmd_theme') === 'dark');
+    document.body.dataset.view = 'list';
+
+    if (activeProf) {
+      hidePicker();
+      updateProfilePill();
+    }
+
+    (async () => {
+      initDB();
+
+      // Load from Supabase if configured, else use localStorage cache
+      const [loaded] = await Promise.all([dbLoad(), dbLoadLeads(), dbLoadCompanies()]);
+      if (!loaded) {
+        renderList();
+      } else {
+        renderList();
+        toast('☁️ Synced from Supabase');
+      }
+
+      dbSubscribe();
+      dbSubscribeLeads();
+      dbSubscribeCompanies();
+
+      // Handle direct hash navigation
+      const hash = location.hash;
+      if (hash.startsWith('#idea/')) {
+        const id = hash.slice(6);
+        if (ideas.find(i => i.id === id) && activeProf) {
+          currentIdea = id; showView('detail'); renderDetail();
+        }
+      } else if (hash.startsWith('#lead/')) {
+        const id = hash.slice(6);
+        if (leads.find(l => l.id === id) && activeProf) {
+          currentLead = id; showView('leadDetail'); renderLeadDetail();
+        }
+      } else if (hash.startsWith('#company/')) {
+        const id = hash.slice(9);
+        if (companies.find(c => c.id === id) && activeProf) {
+          currentCompany = id; showView('companyDetail'); renderCompanyDetail();
+        }
+      } else if (hash === '#outreach' && activeProf) {
+        showView('leads'); renderLeads();
+      }
+    })();
+  </script>
+</body>
+
+</html>
